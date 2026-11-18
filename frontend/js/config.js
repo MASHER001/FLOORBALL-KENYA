@@ -14,7 +14,7 @@ export const BASE = IS_LOCAL ? "/FloorballKenya/frontend" : "";
 // Swap PROD_API for the backend project's stable domain
 // (Vercel → backend project → Settings → Domains) when you have it.
 const LOCAL_API = "http://127.0.0.1:8000/api/v1";
-const PROD_API  = "https://floorball-kenya-254-4vvy4lptr-masher-001.vercel.app/api/v1";
+const PROD_API  = "const PROD_API = "https://floorball-kenya-254.vercel.app/api/v1";";
 
 // Optional override for testing, e.g. Live Server against the deployed API:
 //   localStorage.setItem("fk_api_url", "https://.../api/v1"); location.reload();
