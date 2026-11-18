@@ -1,40 +1,26 @@
-﻿/**
- * Contact page — form with basic validation.
- * No backend endpoint yet; logs submission and shows success.
- */
+﻿// js/pages/contact.js
+import API_CONFIG from "../config.js";
+import { toast } from "../ui/toast.js";
+import { injectChrome } from "../main.js";
 
-import { notify } from "../ui.js";
+injectChrome({ active: "" });
 
-export function initContact() {
+document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("contact-form");
-  if (!form) return;
-
-  form.addEventListener("submit", (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-
-    const data = new FormData(form);
-    const name = String(data.get("name") || "").trim();
-    const email = String(data.get("email") || "").trim();
-    const subject = String(data.get("subject") || "").trim();
-    const message = String(data.get("message") || "").trim();
-
-    if (!name || !email || !subject || !message) {
-      notify.error("Please fill in all fields.");
-      return;
+    const data = Object.fromEntries(new FormData(form));
+    try {
+      const r = await fetch(`${API_CONFIG.base}/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error();
+      toast("Message sent — we'll be in touch.", "info");
+      form.reset();
+    } catch {
+      toast("Could not send. Try again or email us directly.", "error");
     }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      notify.error("Please enter a valid email address.");
-      return;
-    }
-
-    if (message.length < 10) {
-      notify.error("Message should be at least 10 characters.");
-      return;
-    }
-
-    // For now, just acknowledge. A POST /api/contact endpoint can be added later.
-    notify.success("Message sent! We'll be in touch soon.", { title: "Thanks" });
-    form.reset();
   });
-}
+});

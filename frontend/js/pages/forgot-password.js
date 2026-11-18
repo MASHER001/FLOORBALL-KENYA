@@ -1,27 +1,25 @@
-/**
- * Forgot password page
- * =====================
- * Supabase Auth handles password resets via email.
- * For now this shows a friendly message; wire to the backend later.
- */
+// js/pages/forgot-password.js
+import API_CONFIG from "../config.js";
+import { toast } from "../ui/toast.js";
+import { injectChrome } from "../main.js";
 
-import { notify } from "../ui.js";
+injectChrome({ active: "" });
 
-export function initForgotPassword() {
+document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("forgot-form");
-  if (!form) return;
-
-  form.addEventListener("submit", (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = form.email.value.trim();
-
-    if (!email) {
-      notify.error("Please enter your email address.");
-      return;
+    const data = Object.fromEntries(new FormData(form));
+    try {
+      await fetch(`${API_CONFIG.base}/auth/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      toast("If that email is registered, a reset link is on its way.");
+      form.reset();
+    } catch {
+      toast("Could not send reset link.", "error");
     }
-
-    // TODO: POST /auth/forgot-password once implemented in the backend
-    notify.info("If an account exists for " + email + ", you'll receive a reset link.");
-    form.reset();
   });
-}
+});

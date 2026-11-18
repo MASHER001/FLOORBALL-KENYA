@@ -1,88 +1,35 @@
-/**
- * Register page
- * ==============
- */
+// js/pages/register.js
+import API_CONFIG from "../config.js";
+import { setSession, dashboardForRole } from "../ui/auth.js";
+import { toast } from "../ui/toast.js";
+import { injectChrome } from "../main.js";
 
-import { register } from "../auth.js";
-import { CONFIG, dashboardFor } from "../config.js";
-import { notify } from "../ui.js";
+injectChrome({ active: "" });
 
-export function initRegister() {
+document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("register-form");
-  if (!form) return;
-
-  const token = localStorage.getItem(CONFIG.STORAGE_KEYS.TOKEN);
-  if (token) {
-    window.location.href = CONFIG.ROUTES.HOME;
-    return;
-  }
-
-  const roleSelect = form.role;
-  const roleHint = document.getElementById("role-hint");
-  const hints = {
-    player: "Create your player profile and track your stats.",
-    team_manager: "Register and manage your own team.",
-    vendor: "Sell gear on the marketplace after admin approval.",
-    customer: "Shop products and follow the sport.",
-  };
-
-  if (roleSelect && roleHint) {
-    roleHint.textContent = hints[roleSelect.value] || "";
-    roleSelect.addEventListener("change", () => {
-      roleHint.textContent = hints[roleSelect.value] || "";
-    });
-  }
-
-  form.addEventListener("submit", async (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-
-    const email = form.email.value.trim();
-    const password = form.password.value;
-    const confirm = form.confirm_password.value;
-    const full_name = form.full_name.value.trim();
-    const phone = form.phone.value.trim();
-    const role = form.role.value;
-
-    if (!email || !password || !full_name) {
-      notify.error("Please fill in all required fields.");
-      return;
-    }
-    if (password.length < 8) {
-      notify.error("Password must be at least 8 characters.");
-      return;
-    }
-    if (password !== confirm) {
-      notify.error("Passwords do not match.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      notify.error("Please enter a valid email address.");
-      return;
-    }
-
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    btn.textContent = "Creating account...";
-
+    const data = Object.fromEntries(new FormData(form));
+    const btn = form.querySelector("button");
+    btn.disabled = true; btn.textContent = "Creating…";
     try {
-      const result = await register({
-        email,
-        password,
-        full_name,
-        phone: phone || null,
-        role,
+      const r = await fetch(`${API_CONFIG.base}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
       });
-
-      notify.success("Account created! Redirecting...");
-
-      const destination = dashboardFor(result?.user?.role || role);
-      setTimeout(() => {
-        window.location.href = destination;
-      }, 700);
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err.detail || "Registration failed");
+      }
+      const { access_token, user } = await r.json();
+      setSession(access_token, user);
+      toast("Account created — check your email to verify.");
+      location.href = "verify-email.html";
     } catch (err) {
-      notify.error(err.message || "Registration failed. Please try again.");
-      btn.disabled = false;
-      btn.textContent = "Create account";
+      toast(err.message || "Could not register.", "error");
+      btn.disabled = false; btn.textContent = "Create account";
     }
   });
-}
+});

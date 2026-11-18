@@ -1,114 +1,62 @@
-﻿/**
- * Matches page — fixtures + results with filters.
- */
+﻿// js/pages/matches.js
+import API_CONFIG from "../config.js";
+import { buildFilters } from "../ui/filters.js";
+import { renderPagination } from "../ui/pagination.js";
+import { initReveals, staggerCards } from "../motion/scroll.js";
+import { skeletonGrid, toast } from "../ui/toast.js";
+import { injectChrome } from "../main.js";
 
-import { api } from "../api.js";
-import { showLoading, showError, showEmpty, debounce, qs } from "../ui.js";
-import { matchCard } from "../components/match-card.js";
+injectChrome({ active: "matches" });
+const state = { page: 1, pageSize: 12, filters: {}, total: 0 };
+const grid = () => document.getElementById("matches-grid");
 
-let STATE = {
-  page: 1,
-  pageSize: 20,
-  status: "scheduled",
-  teamId: "",
-};
-
-export async function initMatches() {
-  const el = document.getElementById("matches-list");
-  if (!el) return;
-
-  // Read initial tab from URL (?tab=results or ?status=completed)
-  const tab = qs("tab");
-  if (tab === "results") STATE.status = "completed";
-  if (tab === "live") STATE.status = "live";
-
-  // Status filter
-  const statusFilter = document.getElementById("matches-status");
-  if (statusFilter) {
-    statusFilter.value = STATE.status;
-    statusFilter.addEventListener("change", (e) => {
-      STATE.status = e.target.value;
-      STATE.page = 1;
-      loadMatches();
-    });
-  }
-
-  // Team filter (by team_id, populated on demand)
-  const teamFilter = document.getElementById("matches-team");
-  if (teamFilter) {
-    api.get("/teams?page_size=200").then((res) => {
-      const teams = res.items || [];
-      teamFilter.innerHTML = `<option value="">All teams</option>` +
-        teams.map((t) => `<option value="${t.id}">${escapeHtmlSimple(t.name)}</option>`).join("");
-      teamFilter.addEventListener("change", (e) => {
-        STATE.teamId = e.target.value;
-        STATE.page = 1;
-        loadMatches();
-      });
-    }).catch(() => {});
-  }
-
-  loadMatches();
+function card(m) {
+  const done = m.status === "completed";
+  return `
+    <article class="card reveal" style="padding:1.2rem">
+      <p class="muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.1em">
+        ${m.date ? new Date(m.date).toLocaleDateString("en-KE") : ""} · ${m.competition_name || ""}
+      </p>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:.8rem 0">
+        <strong style="flex:1">${m.home_team || "TBD"}</strong>
+        <span style="padding:.2rem .8rem;background:var(--bg);border-radius:6px;font-family:var(--font-display)">
+          ${done ? `${m.home_score ?? 0} – ${m.away_score ?? 0}` : "vs"}
+        </span>
+        <strong style="flex:1;text-align:right">${m.away_team || "TBD"}</strong>
+      </div>
+      <a class="nav-link" href="match-details.html?id=${m.id}"
+         style="color:var(--accent);font-size:.85rem">Match details →</a>
+    </article>`;
 }
 
-function escapeHtmlSimple(s) {
-  return String(s || "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[c]));
-}
-
-async function loadMatches() {
-  const el = document.getElementById("matches-list");
-  showLoading(el, "Loading matches…");
-
+async function load() {
+  skeletonGrid(grid());
+  const qs = new URLSearchParams({ page: state.page, page_size: state.pageSize, ...state.filters });
   try {
-    const params = new URLSearchParams();
-    params.set("page", STATE.page);
-    params.set("page_size", STATE.pageSize);
-    if (STATE.status) params.set("status", STATE.status);
-    if (STATE.teamId) params.set("team_id", STATE.teamId);
-
-    const res = await api.get(`/matches?${params}`);
-    const matches = res.items || [];
-
-    if (!matches.length) {
-      const msg = STATE.status === "completed"
-        ? "No completed matches yet."
-        : STATE.status === "live"
-        ? "No matches live right now."
-        : "No fixtures scheduled.";
-      showEmpty(el, { title: "Nothing here yet", text: msg });
-      return;
-    }
-
-    el.innerHTML = `<div class="grid">${matches.map(matchCard).join("")}</div>`;
-    renderPagination(res.total || 0);
-  } catch (err) {
-    showError(el, "Unable to load matches. " + err.message);
+    const r = await fetch(`${API_CONFIG.base}/matches?${qs}`);
+    if (!r.ok) throw new Error();
+    const { items = [], total = 0 } = await r.json();
+    state.total = total;
+    grid().innerHTML = items.length
+      ? items.map(card).join("")
+      : `<p class="muted" style="grid-column:1/-1;text-align:center;padding:2rem 0">No matches found.</p>`;
+    initReveals(grid()); staggerCards("#matches-grid");
+    renderPagination(document.getElementById("pagination-host"), {
+      page: state.page, pageSize: state.pageSize, total: state.total,
+      onPage: (p) => { state.page = p; load(); }
+    });
+  } catch {
+    grid().innerHTML = "";
+    toast("Could not load matches.", "error");
   }
 }
 
-function renderPagination(total) {
-  const pages = Math.ceil(total / STATE.pageSize);
-  if (pages <= 1) return;
-  const container = document.getElementById("matches-pagination");
-  if (!container) return;
-
-  container.innerHTML = `
-    <div class="pagination">
-      <button ${STATE.page <= 1 ? "disabled" : ""} data-page="${STATE.page - 1}">‹</button>
-      ${Array.from({ length: pages }, (_, i) => i + 1).map((p) => `
-        <button class="${p === STATE.page ? "active" : ""}" data-page="${p}">${p}</button>
-      `).join("")}
-      <button ${STATE.page >= pages ? "disabled" : ""} data-page="${STATE.page + 1}">›</button>
-    </div>
-  `;
-
-  container.querySelectorAll("button[data-page]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      STATE.page = parseInt(btn.dataset.page);
-      loadMatches();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-}
+document.addEventListener("DOMContentLoaded", () => {
+  buildFilters(document.getElementById("filters-host"), [
+    { name: "status", label: "Status", options: [
+      { value: "upcoming", label: "Upcoming" },
+      { value: "completed", label: "Completed" }
+    ]}
+  ], (filters) => { state.filters = filters; state.page = 1; load(); });
+  load();
+});

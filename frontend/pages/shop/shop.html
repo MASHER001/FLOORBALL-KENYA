@@ -1,64 +1,71 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop — FloorballKenya</title>
-  <link rel="icon" href="/FloorballKenya/frontend/assets/img/icons/image.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/animations.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/variables.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/style.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/components.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/pages.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/animations.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/responsive.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marketplace — FloorballKenya</title>
+  <link rel="stylesheet" href="../../css/styles.css" />
+  
+  
+  
+  
 </head>
 <body>
-  <header id="navbar"></header>
-  <main>
-    <div class="page-header">
-      <div class="container">
-        <div class="breadcrumbs"><a href="/FloorballKenya/frontend/index.html">Home</a> <span>/</span> <span>Shop</span></div>
-        <h1>Shop</h1>
-        <p class="text-muted">Sticks, balls, jerseys, goalkeeper kits and more.</p>
+  <header class="site-header">
+    <nav class="container">
+      <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
+      <ul class="desktop-only" style="display:flex;gap:2rem;list-style:none">
+        <li><a class="nav-link" href="leagues.html">Leagues</a></li>
+        <li><a class="nav-link" href="teams.html">Teams</a></li>
+        <li><a class="nav-link" href="news.html">News</a></li>
+        <li><a class="nav-link" href="marketplace.html">Marketplace</a></li>
+      </ul>
+      <div style="display:flex;gap:.6rem;align-items:center">
+        <span class="cart-badge" id="cart-badge" data-count="0" aria-label="Cart">Cart</span>
+        <a class="btn btn-primary magnetic" href="admin.html">Admin</a>
       </div>
+    </nav>
+  </header>
+
+  <section class="page-hero container">
+    <p class="eyebrow">Shop</p>
+    <h1 data-section-headline>Equipment &amp; gear</h1>
+    <p>Sticks, balls, goalie kit and training gear — sourced for the Kenyan game.</p>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="products-grid" class="grid-cards"></div>
     </div>
+  </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="card" style="margin-bottom: var(--sp-8);">
-          <div class="card-body">
-            <div class="grid grid-2 md-grid-1" style="gap: var(--sp-4);">
-              <input type="search" id="shop-search" class="form-control" placeholder="Search products…" />
-              <select id="shop-category" class="form-select">
-                <option value="">All categories</option>
-              </select>
-            </div>
-            <div class="flex gap-4 flex-wrap mt-4" style="align-items:center;">
-              <input type="number" id="shop-min-price" class="form-control" placeholder="Min price" style="max-width: 160px;" />
-              <input type="number" id="shop-max-price" class="form-control" placeholder="Max price" style="max-width: 160px;" />
-              <label class="form-check">
-                <input type="checkbox" id="shop-in-stock" />
-                In stock only
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div id="shop-grid"></div>
-        <div id="shop-pagination"></div>
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
+        <p style="margin-top:.6rem">Kenya's elite floorball platform.</p>
       </div>
-    </section>
-  </main>
-  <footer id="footer"></footer>
-  <script type="module">
-    import { renderNavbar } from "../../js/components/navbar.js";
-    import { renderFooter } from "../../js/components/footer.js";
-    import { initShop }     from "../../js/pages/shop.js";
-    renderNavbar(); renderFooter(); initShop();
+      <div><h4>Play</h4><ul><li><a href="leagues.html">Leagues</a></li><li><a href="teams.html">Teams</a></li></ul></div>
+      <div><h4>Follow</h4><ul><li><a href="news.html">News</a></li><li><a href="marketplace.html">Shop</a></li></ul></div>
+      <div><h4>Admin</h4><ul><li><a href="admin.html">Dashboard</a></li></ul></div>
+      <div class="footer-bottom"><span>© FloorballKenya</span><span>Built for the sport</span></div>
+    </div>
+  </footer>
+
+  <div id="toast-host"></div>
+  <script type="module" src="../../js/main.js"></script>
+  <script type="module" src="../../js/pages/marketplace.js"></script>
+  <script>
+    // Keep the cart badge in sync with marketplace.js's cart:update event
+    document.addEventListener("cart:update", (e) => {
+      const count = (e.detail || []).reduce((n, i) => n + (i.qty || 0), 0);
+      document.getElementById("cart-badge")?.setAttribute("data-count", count);
+    });
+    // Initial hydrate
+    const initial = JSON.parse(localStorage.getItem("fk_cart_v1") || "[]");
+    document.getElementById("cart-badge")?.setAttribute(
+      "data-count", initial.reduce((n, i) => n + (i.qty || 0), 0)
+    );
   </script>
 </body>
 </html>

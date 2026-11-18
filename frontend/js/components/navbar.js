@@ -5,7 +5,7 @@
  */
 
 import { CONFIG, dashboardFor, BASE } from "../config.js";
-import { getSession, isLoggedIn, logout } from "../auth.js";
+import { getSession, isLoggedIn, logout } from "../ui/auth.js";
 import { escapeHtml, notify } from "../ui.js";
 
 const NAV_LINKS = [

@@ -1,12 +1,51 @@
+﻿# ── Python ────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+build/
+dist/
 
-# Secrets
+# ── Environment & secrets ─────────────────────
 .env
-backend/.env
-*.env
-.env
-backend/.env
-*.env
-!*.env.example
-create_superadmin.py
-server.log
-server_transcript.txt
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── IDE / editors ─────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs / databases ──────────────────────────
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# ── Backups (we created .bak during fixes) ────
+*.bak
+*.bak.*
+
+# ── Node (if you ever add a build step) ───────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ── Frontend build artifacts ──────────────────
+dist/
+.cache/

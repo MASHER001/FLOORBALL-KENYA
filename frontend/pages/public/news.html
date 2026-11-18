@@ -1,53 +1,58 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>News — FloorballKenya</title>
-  <meta name="description" content="Latest news from FloorballKenya — match reports, league updates, and community stories." />
-  <link rel="icon" href="/FloorballKenya/frontend/assets/img/icons/image.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/animations.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/variables.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/style.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/components.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/pages.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/animations.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/responsive.css" />
+  <link rel="stylesheet" href="../../css/styles.css" />
+  
+  
+  
+  
 </head>
 <body>
-  <header id="navbar"></header>
+  <header class="site-header">
+    <nav class="container">
+      <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
+      <ul class="desktop-only" style="display:flex;gap:2rem;list-style:none">
+        <li><a class="nav-link" href="leagues.html">Leagues</a></li>
+        <li><a class="nav-link" href="teams.html">Teams</a></li>
+        <li><a class="nav-link" href="news.html">News</a></li>
+        <li><a class="nav-link" href="marketplace.html">Marketplace</a></li>
+      </ul>
+      <a class="btn btn-primary magnetic" href="admin.html">Admin</a>
+    </nav>
+  </header>
 
-  <main>
-    <div class="page-header">
-      <div class="container">
-        <div class="breadcrumbs">
-          <a href="/FloorballKenya/frontend/index.html">Home</a> <span>/</span> <span>News</span>
-        </div>
-        <h1>News</h1>
-        <p class="text-muted">Match reports, league updates, and community stories.</p>
-      </div>
+  <section class="page-hero container">
+    <p class="eyebrow">Latest stories</p>
+    <h1 data-section-headline>News &amp; updates from the sport</h1>
+    <p>Match reports, features, player stories and announcements from across Kenya's floorball community.</p>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <!-- BOTH mount points required by news.js -->
+      <div id="news-featured"></div>
+      <div id="news-grid" class="grid-cards"></div>
     </div>
+  </section>
 
-    <section class="section">
-      <div class="container">
-        <div id="news-list"></div>
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
+        <p style="margin-top:.6rem">Kenya's elite floorball platform.</p>
       </div>
-    </section>
-  </main>
+      <div><h4>Play</h4><ul><li><a href="leagues.html">Leagues</a></li><li><a href="teams.html">Teams</a></li></ul></div>
+      <div><h4>Follow</h4><ul><li><a href="news.html">News</a></li><li><a href="marketplace.html">Shop</a></li></ul></div>
+      <div><h4>Admin</h4><ul><li><a href="admin.html">Dashboard</a></li></ul></div>
+      <div class="footer-bottom"><span>© FloorballKenya</span><span>Built for the sport</span></div>
+    </div>
+  </footer>
 
-  <footer id="footer"></footer>
-
-  <script type="module">
-    import { renderNavbar } from "../../js/components/navbar.js";
-    import { renderFooter } from "../../js/components/footer.js";
-    import { initNews }     from "../../js/pages/news.js";
-
-    renderNavbar();
-    renderFooter();
-    initNews();
-  </script>
+  <div id="toast-host"></div>
+  <script type="module" src="../../js/main.js"></script>
+  <script type="module" src="../../js/pages/news.js"></script>
 </body>
 </html>

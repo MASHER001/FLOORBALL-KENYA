@@ -1,217 +1,118 @@
-/**
- * Player dashboard
- * =================
- * Sections: Overview, My Team, Fixtures, Results, Statistics
- */
+// js/pages/player-dashboard.js
+import API_CONFIG from "../config.js";
+import { requireAuth, authHeaders, getUser } from "../ui/auth.js";
+import { toast } from "../ui/toast.js";
+import { injectChrome } from "../main.js";
 
-import { api } from "../api.js";
-import { getSession, requireRole, clearSession } from "../auth.js";
-import { CONFIG, dashboardFor } from "../config.js";
-import { escapeHtml, showLoading, showError, showEmpty, formatDate, notify } from "../ui.js";
-import { matchCard } from "../components/match-card.js";
+injectChrome({ active: "" });
 
-let USER = null;
-let PLAYER = null;
+const tabs = [
+  { key: "profile", label: "Profile" },
+  { key: "matches", label: "Matches" },
+  { key: "stats", label: "Statistics" },
+  { key: "notifications", label: "Notifications" }
+];
 
-export async function initPlayerDashboard() {
-  if (!requireRole(["player"], CONFIG.ROUTES.LOGIN)) return;
+async function renderProfile(body, me) {
+  body.innerHTML = `
+    <form id="profile-form" class="card" style="padding:2rem;max-width:600px;display:grid;gap:1rem">
+      <h2 style="font-size:1.3rem">Profile</h2>
+      <label><span class="muted">Full name</span>
+        <input name="full_name" value="${me.full_name || ""}" style="padding:.75rem;border-radius:8px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg)">
+      </label>
+      <label><span class="muted">Position</span>
+        <select name="position" style="padding:.75rem;border-radius:8px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg)">
+          ${["goalkeeper","defender","forward"].map(p =>
+            `<option value="${p}" ${me.position === p ? "selected" : ""}>${p}</option>`).join("")}
+        </select>
+      </label>
+      <label><span class="muted">Jersey number</span>
+        <input name="jersey_number" type="number" value="${me.jersey_number ?? ""}" style="padding:.75rem;border-radius:8px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg)">
+      </label>
+      <label><span class="muted">Biography</span>
+        <textarea name="biography" rows="4" style="padding:.75rem;border-radius:8px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg)">${me.biography || ""}</textarea>
+      </label>
+      <button class="btn btn-primary magnetic" type="submit">Save changes</button>
+    </form>`;
 
-  const { user } = getSession();
-  USER = user;
-
-  renderShell();
-  wireSidebar();
-  switchSection("overview");
+  body.querySelector("#profile-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    try {
+      const r = await fetch(`${API_CONFIG.base}/players/me`, {
+        method: "PUT", headers: authHeaders(), body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error();
+      toast("Profile saved.");
+    } catch { toast("Save failed.", "error"); }
+  };
 }
 
-function renderShell() {
-  const host = document.getElementById("dashboard-root");
-  if (!host) return;
-
-  host.innerHTML =
-    '<div class="container">' +
-      '<div class="dashboard">' +
-        '<aside class="dashboard-sidebar">' +
-          '<div style="padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3);">' +
-            '<div style="font-size: var(--fs-xs); color: var(--fk-gray-500); text-transform: uppercase; letter-spacing: var(--ls-wide);">Signed in as</div>' +
-            '<div style="font-weight: var(--fw-semibold);">' + escapeHtml(USER.full_name || USER.email) + '</div>' +
-            '<span class="badge badge-green" style="margin-top: var(--sp-2);">Player</span>' +
-          '</div>' +
-          '<div class="divider" style="margin: 0 var(--sp-4);"></div>' +
-          '<nav class="sidebar-nav" id="sidebar-nav">' +
-            '<a href="#overview" class="sidebar-link active" data-section="overview">Overview</a>' +
-            '<a href="#team" class="sidebar-link" data-section="team">My Team</a>' +
-            '<a href="#fixtures" class="sidebar-link" data-section="fixtures">Fixtures</a>' +
-            '<a href="#results" class="sidebar-link" data-section="results">Results</a>' +
-            '<a href="#stats" class="sidebar-link" data-section="stats">Statistics</a>' +
-            '<div class="divider" style="margin: var(--sp-3) 0;"></div>' +
-            '<a href="/pages/sports/players.html" class="sidebar-link">Browse players</a>' +
-            '<a href="/pages/sports/teams.html" class="sidebar-link">Browse teams</a>' +
-          '</nav>' +
-        '</aside>' +
-        '<section class="dashboard-content" id="dashboard-content"></section>' +
-      '</div>' +
-    '</div>';
+async function renderMatches(body) {
+  body.innerHTML = `<div class="skeleton" style="height:200px"></div>`;
+  try {
+    const r = await fetch(`${API_CONFIG.base}/players/me/matches`, { headers: authHeaders() });
+    const { items = [] } = await r.json();
+    body.innerHTML = items.length
+      ? `<div class="grid-cards">${items.map(m => `
+          <div class="card" style="padding:1.2rem">
+            <p class="muted" style="font-size:.8rem">${m.date || ""}</p>
+            <h4>${m.home_team} vs ${m.away_team}</h4>
+            <p class="muted" style="font-size:.85rem">${m.status || ""}</p>
+          </div>`).join("")}</div>`
+      : `<p class="muted">No upcoming matches.</p>`;
+  } catch { body.innerHTML = `<p class="muted">Could not load matches.</p>`; }
 }
 
-function wireSidebar() {
-  document.querySelectorAll(".sidebar-link[data-section]").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      const section = link.dataset.section;
-      switchSection(section);
-      document.querySelectorAll(".sidebar-link").forEach((l) => l.classList.remove("active"));
-      link.classList.add("active");
-    });
+async function renderStats(body) {
+  body.innerHTML = `<div class="skeleton" style="height:200px"></div>`;
+  try {
+    const r = await fetch(`${API_CONFIG.base}/players/me/stats`, { headers: authHeaders() });
+    const s = await r.json();
+    body.innerHTML = `
+      <div class="stats-band">
+        <div class="stat"><div class="stat-value">${s.matches ?? 0}</div><div class="stat-label">Matches</div></div>
+        <div class="stat"><div class="stat-value">${s.goals ?? 0}</div><div class="stat-label">Goals</div></div>
+        <div class="stat"><div class="stat-value">${s.assists ?? 0}</div><div class="stat-label">Assists</div></div>
+        <div class="stat"><div class="stat-value">${s.penalties ?? 0}</div><div class="stat-label">Penalties</div></div>
+      </div>`;
+  } catch { body.innerHTML = `<p class="muted">Could not load stats.</p>`; }
+}
+
+async function renderNotifications(body) {
+  body.innerHTML = `<div class="skeleton" style="height:200px"></div>`;
+  try {
+    const r = await fetch(`${API_CONFIG.base}/notifications`, { headers: authHeaders() });
+    const { items = [] } = await r.json();
+    body.innerHTML = items.length
+      ? `<ul style="list-style:none;display:grid;gap:.8rem">${items.map(n =>
+          `<li class="card" style="padding:1rem">
+            <strong>${n.title}</strong>
+            <p class="muted" style="font-size:.85rem">${n.body || ""}</p>
+          </li>`).join("")}</ul>`
+      : `<p class="muted">No notifications.</p>`;
+  } catch { body.innerHTML = `<p class="muted">Could not load notifications.</p>`; }
+}
+
+const renderers = { profile: renderProfile, matches: renderMatches, stats: renderStats, notifications: renderNotifications };
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const me = await requireAuth();
+  if (!me) return;
+  document.getElementById("dash-sub").textContent = me.email;
+
+  const tabsHost = document.getElementById("dash-tabs");
+  const body = document.getElementById("dash-body");
+
+  tabs.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "btn btn-ghost"; b.textContent = t.label; b.dataset.k = t.key;
+    b.onclick = () => {
+      tabsHost.querySelectorAll("button").forEach(x => x.classList.toggle("btn-primary", x === b));
+      renderers[t.key](body, me);
+    };
+    tabsHost.appendChild(b);
   });
-}
-
-async function switchSection(section) {
-  const content = document.getElementById("dashboard-content");
-  content.innerHTML = "";
-  showLoading(content, "Loading...");
-
-  try {
-    switch (section) {
-      case "overview": return renderOverview(content);
-      case "team":     return renderTeam(content);
-      case "fixtures": return renderFixtures(content);
-      case "results":  return renderResults(content);
-      case "stats":    return renderStats(content);
-    }
-  } catch (err) {
-    showError(content, err.message);
-  }
-}
-
-async function loadMyPlayer() {
-  if (PLAYER) return PLAYER;
-  try {
-    const res = await api.get("/players?page_size=200");
-    PLAYER = (res.items || []).find((p) => p.user_id === USER.id) || null;
-  } catch {
-    PLAYER = null;
-  }
-  return PLAYER;
-}
-
-async function renderOverview(content) {
-  const player = await loadMyPlayer();
-
-  content.innerHTML =
-    '<div class="section-header"><h2 class="section-title">Welcome back, ' + escapeHtml((USER.full_name || "Player").split(" ")[0]) + '</h2>' +
-    '<p class="section-subtitle">Your floorball activity at a glance.</p></div>' +
-    '<div class="grid grid-3">' +
-      statCard("My profile", player ? "Active" : "Not created") +
-      statCard("Team", "—") +
-      statCard("Matches played", "—") +
-    '</div>' +
-    (player ? '' :
-      '<div class="alert alert-info" style="margin-top: var(--sp-6);">' +
-        'You haven\\'t created a player profile yet. ' +
-        '<a href="#" onclick="alert(\\'Player profile creation coming soon\\')">Create one</a> ' +
-        'to appear in team rosters and stats.' +
-      '</div>');
-}
-
-function statCard(label, value) {
-  return '<div class="stat-card"><div class="stat-card-label">' + escapeHtml(label) + '</div>' +
-         '<div class="stat-card-value">' + escapeHtml(value) + '</div></div>';
-}
-
-async function renderTeam(content) {
-  const player = await loadMyPlayer();
-  if (!player) {
-    showEmpty(content, { title: "No player profile", text: "Create your player profile to join a team." });
-    return;
-  }
-
-  content.innerHTML =
-    '<div class="section-header"><h2 class="section-title">My team</h2></div>' +
-    '<div id="team-container"></div>';
-
-  const container = document.getElementById("team-container");
-  showLoading(container, "Loading team...");
-
-  try {
-    const res = await api.get("/teams?page_size=200");
-    const teams = res.items || [];
-    // We don't have a direct "player's team" endpoint; find via roster entries
-    // For MVP, just show a placeholder
-    showEmpty(container, { title: "Team membership", text: "Team assignment is managed by your team manager." });
-  } catch (err) {
-    showError(container, err.message);
-  }
-}
-
-async function renderFixtures(content) {
-  content.innerHTML = '<div class="section-header"><h2 class="section-title">Upcoming fixtures</h2></div>' +
-                     '<div id="fixtures-container"></div>';
-  const container = document.getElementById("fixtures-container");
-  showLoading(container, "Loading fixtures...");
-
-  try {
-    const res = await api.get("/matches?status=scheduled&page_size=20");
-    const list = res.items || [];
-    if (!list.length) {
-      showEmpty(container, { title: "No fixtures scheduled" });
-      return;
-    }
-    container.innerHTML = '<div class="grid">' + list.map(matchCard).join("") + '</div>';
-  } catch (err) {
-    showError(container, err.message);
-  }
-}
-
-async function renderResults(content) {
-  content.innerHTML = '<div class="section-header"><h2 class="section-title">Recent results</h2></div>' +
-                     '<div id="results-container"></div>';
-  const container = document.getElementById("results-container");
-  showLoading(container, "Loading results...");
-
-  try {
-    const res = await api.get("/matches?status=completed&page_size=20");
-    const list = res.items || [];
-    if (!list.length) {
-      showEmpty(container, { title: "No results yet" });
-      return;
-    }
-    container.innerHTML = '<div class="grid">' + list.map(matchCard).join("") + '</div>';
-  } catch (err) {
-    showError(container, err.message);
-  }
-}
-
-async function renderStats(content) {
-  const player = await loadMyPlayer();
-  if (!player) {
-    showEmpty(content, { title: "No player profile", text: "Statistics appear once you have a player profile." });
-    return;
-  }
-
-  content.innerHTML = '<div class="section-header"><h2 class="section-title">My statistics</h2></div>' +
-                     '<div id="stats-container"></div>';
-  const container = document.getElementById("stats-container");
-  showLoading(container, "Loading stats...");
-
-  try {
-    const stats = await api.get("/players/" + encodeURIComponent(player.id) + "/statistics");
-    if (!stats || !stats.length) {
-      showEmpty(container, { title: "No statistics yet" });
-      return;
-    }
-    container.innerHTML = '<div class="grid grid-2">' + stats.map((s) =>
-      '<div class="card"><div class="card-body">' +
-        '<h4 class="card-title">Season</h4>' +
-        '<div class="grid grid-2" style="gap: var(--sp-4); margin-top: var(--sp-4);">' +
-          '<div><small>Matches</small><div style="font-size: var(--fs-xl); font-weight: 700;">' + s.matches_played + '</div></div>' +
-          '<div><small>Goals</small><div style="font-size: var(--fs-xl); font-weight: 700; color: var(--fk-green);">' + s.goals + '</div></div>' +
-          '<div><small>Assists</small><div>' + s.assists + '</div></div>' +
-          '<div><small>Yellow cards</small><div>' + s.yellow_cards + '</div></div>' +
-        '</div>' +
-      '</div></div>'
-    ).join("") + '</div>';
-  } catch (err) {
-    showError(container, err.message);
-  }
-}
+  tabsHost.firstChild.classList.add("btn-primary");
+  renderProfile(body, me);
+});

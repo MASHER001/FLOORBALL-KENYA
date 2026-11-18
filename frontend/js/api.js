@@ -1,158 +1,250 @@
-/**
- * API client
- * ==========
- * A thin wrapper around fetch() that:
- *   · Prepends CONFIG.API_URL
- *   · Attaches the Bearer token if present
- *   · Sends JSON (or FormData for uploads)
- *   · Times out and retries GETs once (serverless cold starts)
- *   · Throws ApiError on non-2xx / network failure
- *   · Parses JSON automatically
- */
-
+// js/api.js
 import { CONFIG } from "./config.js";
 
-const TIMEOUT_MS = 20000;
+const TOKEN_KEY = CONFIG.STORAGE_KEYS.TOKEN;
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
 
-export class ApiError extends Error {
-  constructor(message, status, body) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.body = body;
-  }
-}
-
-function getToken() {
-  const t = localStorage.getItem(CONFIG.STORAGE_KEYS.TOKEN);
-  if (!t || t === "null" || t === "undefined" || t.length < 20) return null;
-  return t;
-}
-
-function clearSession() {
-  Object.values(CONFIG.STORAGE_KEYS).forEach((k) => {
-    if (k !== CONFIG.STORAGE_KEYS.CART_GUEST) localStorage.removeItem(k);
+function buildQuery(params = {}) {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") q.set(k, v);
   });
+  const s = q.toString();
+  return s ? `?${s}` : "";
 }
 
-/** Turn FastAPI's `detail` (string | list of validation errors) into text. */
-function errorMessage(body, fallback) {
-  const d = body && (body.detail ?? body.message);
-  if (!d) return fallback || "Request failed";
-  if (typeof d === "string") return d;
-  if (Array.isArray(d)) {
-    return d
-      .map((e) => {
-        const field = Array.isArray(e.loc) ? e.loc.slice(1).join(".") : "";
-        return field ? `${field}: ${e.msg}` : e.msg;
-      })
-      .join("; ");
+async function req(path, { method = "GET", body, auth = false, query } = {}) {
+  const url = `${CONFIG.API_URL}${path}${query ? buildQuery(query) : ""}`;
+  const headers = { "Content-Type": "application/json" };
+  if (auth && getToken()) headers.Authorization = `Bearer ${getToken()}`;
+  const res = await fetch(url, {
+    method, headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status}`);
+    err.status = res.status;
+    err.body = await res.text().catch(() => "");
+    throw err;
   }
-  return JSON.stringify(d);
+  return res.status === 204 ? null : res.json();
 }
-
-async function fetchWithTimeout(url, init) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
-  try {
-    return await fetch(url, { ...init, signal: ctrl.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function apiFetch(path, options = {}) {
-  const { skipAuth, headers: extraHeaders, ...fetchOptions } = options;
-  const method = (fetchOptions.method || "GET").toUpperCase();
-  const url = `${CONFIG.API_URL}${path.startsWith("/") ? path : "/" + path}`;
-  const token = skipAuth ? null : getToken();
-
-  const headers = { ...(extraHeaders || {}) };
-
-  // Only declare a JSON body when there is one (avoids needless CORS
-  // preflights on GETs). FormData must NOT get a Content-Type: the browser
-  // sets the multipart boundary itself.
-  const hasBody = fetchOptions.body !== undefined && fetchOptions.body !== null;
-  if (hasBody && !(fetchOptions.body instanceof FormData)) {
-    headers["Content-Type"] = headers["Content-Type"] || "application/json";
-  }
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
-  const init = { ...fetchOptions, method, headers };
-
-  // GETs are safe to retry once (cold start / dropped connection).
-  const attempts = method === "GET" ? 2 : 1;
-  let response;
-  for (let i = 0; i < attempts; i++) {
-    try {
-      response = await fetchWithTimeout(url, init);
-      break;
-    } catch (err) {
-      if (i === attempts - 1) {
-        const timedOut = err && err.name === "AbortError";
-        throw new ApiError(
-          timedOut
-            ? "The server took too long to respond. Please try again."
-            : "Network error — please check your connection and try again.",
-          0,
-          null,
-        );
-      }
-    }
-  }
-
-  // No content (204)
-  if (response.status === 204) return null;
-
-  let body = null;
-  const ct = response.headers.get("content-type") || "";
-  if (ct.includes("application/json")) {
-    body = await response.json().catch(() => null);
-  } else {
-    body = await response.text().catch(() => null);
-  }
-
-  if (!response.ok) {
-    // Expired / invalid token: drop the session and send them to login.
-    // (Only when we actually sent a token, so wrong-password 401s on the
-    // login endpoint don't trigger this.)
-    if (response.status === 401 && token) {
-      clearSession();
-      if (!location.pathname.endsWith("/login.html")) {
-        location.href = CONFIG.ROUTES.LOGIN;
-      }
-    }
-    throw new ApiError(
-      errorMessage(body, response.statusText),
-      response.status,
-      body,
-    );
-  }
-
-  return body;
-}
-
-/* ---------- Convenience helpers ---------- */
-const jsonBody = (data) =>
-  data instanceof FormData ? data : JSON.stringify(data ?? {});
 
 export const api = {
-  get:    (path, params, opts) =>
-    apiFetch(path + buildQuery(params), { ...(opts || {}), method: "GET" }),
-  post:   (path, data, opts) =>
-    apiFetch(path, { ...(opts || {}), method: "POST",  body: jsonBody(data) }),
-  put:    (path, data, opts) =>
-    apiFetch(path, { ...(opts || {}), method: "PUT",   body: jsonBody(data) }),
-  patch:  (path, data, opts) =>
-    apiFetch(path, { ...(opts || {}), method: "PATCH", body: jsonBody(data) }),
-  delete: (path, opts) =>
-    apiFetch(path, { ...(opts || {}), method: "DELETE" }),
+  get:  (p, query, o = {}) => req(p, { ...o, query }),
+  post: (p, body, o = {}) => req(p, { ...o, method: "POST", body }),
+  patch:(p, body, o = {}) => req(p, { ...o, method: "PATCH", body }),
+  put:  (p, body, o = {}) => req(p, { ...o, method: "PUT", body }),
+  del:  (p, o = {})       => req(p, { ...o, method: "DELETE" }),
+
+  // ---- PUBLIC ----
+  publicHome:        ()      => api.get("/public/home"),
+  publicAbout:       ()      => api.get("/public/about"),
+  competitions:      (q)     => api.get("/competitions", q),
+  competition:       (id)    => api.get(`/competitions/${id}`),
+  competitionTeams:  (id)    => api.get(`/competitions/${id}/teams`),
+  competitionFixtures:(id)   => api.get(`/competitions/${id}/fixtures`),
+  competitionResults:(id)    => api.get(`/competitions/${id}/results`),
+  competitionStandings:(id)  => api.get(`/competitions/${id}/standings`),
+  competitionScorers:(id)    => api.get(`/competitions/${id}/top-scorers`),
+  competitionOfficials:(id)  => api.get(`/competitions/${id}/officials`),
+  featuredCompetitions:()    => api.get("/competitions/featured"),
+
+  matches:           (q)     => api.get("/matches", q),
+  match:             (id)    => api.get(`/matches/${id}`),
+  matchEvents:       (id)    => api.get(`/matches/${id}/events`),
+  matchStatistics:   (id)    => api.get(`/matches/${id}/statistics`),
+  matchOfficials:    (id)    => api.get(`/matches/${id}/officials`),
+  upcomingMatches:   ()      => api.get("/matches/upcoming"),
+  recentMatches:     ()      => api.get("/matches/recent"),
+
+  featuredStandings: ()      => api.get("/standings/featured"),
+
+  clubs:             (q)     => api.get("/clubs", q),
+  club:              (id)    => api.get(`/clubs/${id}`),
+  clubTeams:         (id)    => api.get(`/clubs/${id}/teams`),
+  clubPlayers:       (id)    => api.get(`/clubs/${id}/players`),
+  clubStatistics:    (id)    => api.get(`/clubs/${id}/statistics`),
+  clubMatches:       (id)    => api.get(`/clubs/${id}/matches`),
+  featuredClubs:     ()      => api.get("/clubs/featured"),
+
+  players:           (q)     => api.get("/players", q),
+  player:            (id)    => api.get(`/players/${id}`),
+  playerStatistics:  (id)    => api.get(`/players/${id}/statistics`),
+  playerMatches:     (id)    => api.get(`/players/${id}/matches`),
+  playerCompetitions:(id)    => api.get(`/players/${id}/competitions`),
+  featuredPlayers:   ()      => api.get("/players/featured"),
+
+  officials:         (q)     => api.get("/officials", q),
+  rules:             ()      => api.get("/rules"),
+
+  products:          (q)     => api.get("/products", q),
+  product:           (id)    => api.get(`/products/${id}`),
+  featuredProducts:  ()      => api.get("/products/featured"),
+  productCategories: ()      => api.get("/product-categories"),
+  vendors:           (q)     => api.get("/vendors", q),
+
+  partners:          ()      => api.get("/partners"),
+  partnerPackages:   ()      => api.get("/partners/packages"),
+  featuredPartners:  ()      => api.get("/partners/featured"),
+  partnershipInquiry:(body)  => api.post("/partnership-inquiries", body),
+
+  contact:           (body)  => api.post("/contact", body),
+
+  // ---- AUTH ----
+  auth: {
+    login:         (email, password) => api.post("/auth/login", { email, password }),
+    register:      (body)  => api.post("/auth/register", body),
+    forgotPassword:(email) => api.post("/auth/forgot-password", { email }),
+    resetPassword: (body)  => api.post("/auth/reset-password", body),
+    verifyEmail:   (token) => api.post("/auth/verify-email", { token }),
+    refresh:       ()      => api.post("/auth/refresh"),
+    logout:        ()      => api.post("/auth/logout", null, { auth: true }),
+    me:            ()      => api.get("/auth/me", null, { auth: true })
+  },
+
+  // ---- SHARED ----
+  notifications:     ()      => api.get("/notifications", null, { auth: true }),
+  markNotification:  (id)    => api.patch(`/notifications/${id}/read`, null, { auth: true }),
+  uploads:           (body)  => api.post("/uploads", body, { auth: true }),
+  search:            (q)     => api.get("/search", { q }),
+  regions:           ()      => api.get("/regions"),
+  myProfile:         ()      => api.get("/users/me", null, { auth: true }),
+  updateMyProfile:   (body)  => api.patch("/users/me", body, { auth: true }),
+
+  // ---- PLAYER DASHBOARD ----
+  playerMe:          ()      => api.get("/players/me", null, { auth: true }),
+  updatePlayerMe:    (body)  => api.patch("/players/me", body, { auth: true }),
+  playerMeStats:     ()      => api.get("/players/me/statistics", null, { auth: true }),
+  playerMeMatches:   ()      => api.get("/players/me/matches", null, { auth: true }),
+  playerMeCompetitions:()    => api.get("/players/me/competitions", null, { auth: true }),
+  playerMeClub:      ()      => api.get("/players/me/club", null, { auth: true }),
+
+  // ---- CLUB DASHBOARD ----
+  clubMe:            ()      => api.get("/clubs/me", null, { auth: true }),
+  updateClubMe:      (body)  => api.patch("/clubs/me", body, { auth: true }),
+  clubMeTeams:       ()      => api.get("/clubs/me/teams", null, { auth: true }),
+  createClubTeam:    (body)  => api.post("/clubs/me/teams", body, { auth: true }),
+  updateTeam:        (id, b) => api.patch(`/teams/${id}`, b, { auth: true }),
+  deleteTeam:        (id)    => api.del(`/teams/${id}`, { auth: true }),
+  clubMePlayers:     ()      => api.get("/clubs/me/players", null, { auth: true }),
+  addClubPlayer:     (body)  => api.post("/clubs/me/players", body, { auth: true }),
+  updatePlayer:      (id, b) => api.patch(`/players/${id}`, b, { auth: true }),
+  removeClubPlayer:  (id)    => api.del(`/clubs/me/players/${id}`, { auth: true }),
+  clubMeCompetitions:()      => api.get("/clubs/me/competitions", null, { auth: true }),
+  registerCompetition:(body) => api.post("/clubs/me/competition-registrations", body, { auth: true }),
+  clubMeMatches:     ()      => api.get("/clubs/me/matches", null, { auth: true }),
+  clubMeStatistics:  ()      => api.get("/clubs/me/statistics", null, { auth: true }),
+  clubMeComplaints:  ()      => api.get("/clubs/me/complaints", null, { auth: true }),
+  createComplaint:   (body)  => api.post("/clubs/me/complaints", body, { auth: true }),
+
+  // ---- VENDOR DASHBOARD ----
+  vendorMe:          ()      => api.get("/vendors/me", null, { auth: true }),
+  updateVendorMe:    (body)  => api.patch("/vendors/me", body, { auth: true }),
+  vendorProducts:    ()      => api.get("/vendors/me/products", null, { auth: true }),
+  createVendorProduct:(body) => api.post("/vendors/me/products", body, { auth: true }),
+  updateVendorProduct:(id, b)=> api.patch(`/vendors/me/products/${id}`, b, { auth: true }),
+  deleteVendorProduct:(id)   => api.del(`/vendors/me/products/${id}`, { auth: true }),
+  vendorOrders:      ()      => api.get("/vendors/me/orders", null, { auth: true }),
+  vendorOrder:       (id)    => api.get(`/vendors/me/orders/${id}`, null, { auth: true }),
+  updateVendorOrder: (id, b) => api.patch(`/vendors/me/orders/${id}`, b, { auth: true }),
+  vendorInventory:   ()      => api.get("/vendors/me/inventory", null, { auth: true }),
+  updateVendorStock: (id, b) => api.patch(`/vendors/me/inventory/${id}`, b, { auth: true }),
+  vendorSales:       ()      => api.get("/vendors/me/sales", null, { auth: true }),
+  vendorCommissions: ()      => api.get("/vendors/me/commissions", null, { auth: true }),
+
+  // ---- OFFICIAL DASHBOARD ----
+  officialMe:        ()      => api.get("/officials/me", null, { auth: true }),
+  updateOfficialMe:  (body)  => api.patch("/officials/me", body, { auth: true }),
+  officialAssignments:()     => api.get("/officials/me/assignments", null, { auth: true }),
+  officialAvailability:()    => api.get("/officials/me/availability", null, { auth: true }),
+  setOfficialAvailability:(b)=> api.put("/officials/me/availability", b, { auth: true }),
+  officialMatch:     (id)    => api.get(`/officials/me/matches/${id}`, null, { auth: true }),
+  submitMatchReport: (id, b) => api.post(`/matches/${id}/reports`, b, { auth: true }),
+  officialReports:   ()      => api.get("/officials/me/reports", null, { auth: true }),
+
+  // ---- ADMIN ----
+  admin: {
+    dashboard:    ()      => api.get("/admin/dashboard", null, { auth: true }),
+    analytics:    ()      => api.get("/admin/analytics", null, { auth: true }),
+    activity:     ()      => api.get("/admin/activity", null, { auth: true }),
+    activityLogs: ()      => api.get("/admin/activity-logs", null, { auth: true }),
+
+    users:        (q)     => api.get("/admin/users", q, { auth: true }),
+    user:         (id)    => api.get(`/admin/users/${id}`, null, { auth: true }),
+    updateUser:   (id, b) => api.patch(`/admin/users/${id}`, b, { auth: true }),
+    deleteUser:   (id)    => api.del(`/admin/users/${id}`, { auth: true }),
+    setUserRole:  (id, r) => api.patch(`/admin/users/${id}/role`, { role: r }, { auth: true }),
+
+    clubs:        (q)     => api.get("/admin/clubs", q, { auth: true }),
+    createClub:   (b)     => api.post("/admin/clubs", b, { auth: true }),
+    club:         (id)    => api.get(`/admin/clubs/${id}`, null, { auth: true }),
+    updateClub:   (id, b) => api.patch(`/admin/clubs/${id}`, b, { auth: true }),
+    deleteClub:   (id)    => api.del(`/admin/clubs/${id}`, { auth: true }),
+
+    players:      (q)     => api.get("/admin/players", q, { auth: true }),
+    createPlayer: (b)     => api.post("/admin/players", b, { auth: true }),
+    player:       (id)    => api.get(`/admin/players/${id}`, null, { auth: true }),
+    updatePlayer: (id, b) => api.patch(`/admin/players/${id}`, b, { auth: true }),
+    deletePlayer: (id)    => api.del(`/admin/players/${id}`, { auth: true }),
+
+    competitions: (q)     => api.get("/admin/competitions", q, { auth: true }),
+    createCompetition:(b) => api.post("/admin/competitions", b, { auth: true }),
+    competition:  (id)    => api.get(`/admin/competitions/${id}`, null, { auth: true }),
+    updateCompetition:(id,b)=> api.patch(`/admin/competitions/${id}`, b, { auth: true }),
+    deleteCompetition:(id)=> api.del(`/admin/competitions/${id}`, { auth: true }),
+    addCompTeam:  (id, b) => api.post(`/admin/competitions/${id}/teams`, b, { auth: true }),
+    removeCompTeam:(id,t) => api.del(`/admin/competitions/${id}/teams/${t}`, { auth: true }),
+
+    matches:      (q)     => api.get("/admin/matches", q, { auth: true }),
+    createMatch:  (b)     => api.post("/admin/matches", b, { auth: true }),
+    updateMatch:  (id, b) => api.patch(`/admin/matches/${id}`, b, { auth: true }),
+    deleteMatch:  (id)    => api.del(`/admin/matches/${id}`, { auth: true }),
+    generateFixtures:(cid)=> api.post(`/admin/competitions/${cid}/fixtures/generate`, { auth: true }),
+    updateResult: (id, b) => api.patch(`/admin/matches/${id}/result`, b, { auth: true }),
+    addMatchEvent:(id, b) => api.post(`/admin/matches/${id}/events`, b, { auth: true }),
+    assignOfficials:(id,b)=> api.post(`/admin/matches/${id}/officials`, b, { auth: true }),
+
+    standings:    (cid)   => api.get(`/admin/competitions/${cid}/standings`, null, { auth: true }),
+    recalcStandings:(cid) => api.post(`/admin/competitions/${cid}/standings/recalculate`, { auth: true }),
+    statistics:   ()      => api.get("/admin/statistics", null, { auth: true }),
+
+    officials:    (q)     => api.get("/admin/officials", q, { auth: true }),
+    createOfficial:(b)    => api.post("/admin/officials", b, { auth: true }),
+    updateOfficial:(id,b) => api.patch(`/admin/officials/${id}`, b, { auth: true }),
+    deleteOfficial:(id)   => api.del(`/admin/officials/${id}`, { auth: true }),
+    assignments:  ()      => api.get("/admin/assignments", null, { auth: true }),
+
+    products:     (q)     => api.get("/admin/products", q, { auth: true }),
+    createProduct:(b)     => api.post("/admin/products", b, { auth: true }),
+    updateProduct:(id, b) => api.patch(`/admin/products/${id}`, b, { auth: true }),
+    deleteProduct:(id)    => api.del(`/admin/products/${id}`, { auth: true }),
+    vendors:      (q)     => api.get("/admin/vendors", q, { auth: true }),
+    updateVendor: (id, b) => api.patch(`/admin/vendors/${id}`, b, { auth: true }),
+    orders:       (q)     => api.get("/admin/orders", q, { auth: true }),
+    commissions:  ()      => api.get("/admin/commissions", null, { auth: true }),
+
+    partners:     ()      => api.get("/admin/partners", null, { auth: true }),
+    createPartner:(b)     => api.post("/admin/partners", b, { auth: true }),
+    updatePartner:(id, b) => api.patch(`/admin/partners/${id}`, b, { auth: true }),
+    deletePartner:(id)    => api.del(`/admin/partners/${id}`, { auth: true }),
+    packages:     ()      => api.get("/admin/sponsorship-packages", null, { auth: true }),
+    createPackage:(b)     => api.post("/admin/sponsorship-packages", b, { auth: true }),
+    updatePackage:(id, b) => api.patch(`/admin/sponsorship-packages/${id}`, b, { auth: true }),
+    inquiries:    ()      => api.get("/admin/partnership-inquiries", null, { auth: true }),
+    updateInquiry:(id, b) => api.patch(`/admin/partnership-inquiries/${id}`, b, { auth: true }),
+
+    complaints:   ()      => api.get("/admin/complaints", null, { auth: true }),
+    complaint:    (id)    => api.get(`/admin/complaints/${id}`, null, { auth: true }),
+    updateComplaint:(id,b)=> api.patch(`/admin/complaints/${id}`, b, { auth: true }),
+    contactMessages:()    => api.get("/admin/contact-messages", null, { auth: true }),
+    updateMessage:(id, b) => api.patch(`/admin/contact-messages/${id}`, b, { auth: true }),
+
+    content:      ()      => api.get("/admin/content", null, { auth: true }),
+    updateContent:(id, b) => api.patch(`/admin/content/${id}`, b, { auth: true }),
+    settings:     ()      => api.get("/admin/settings", null, { auth: true }),
+    updateSettings:(b)    => api.patch("/admin/settings", b, { auth: true })
+  }
 };
 
-function buildQuery(params) {
-  if (!params) return "";
-  const parts = Object.entries(params)
-    .filter(([, v]) => v !== undefined && v !== null && v !== "")
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
-  return parts.length ? "?" + parts.join("&") : "";
-}
+export default api;

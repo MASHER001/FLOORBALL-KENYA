@@ -1,67 +1,36 @@
-﻿/**
- * Team detail page
- * =================
- * Tabs: Overview, Roster, Fixtures, Results, Statistics
- */
-
-import { api } from "../api.js";
-import {
-  escapeHtml, formatDate, qs,
-  showLoading, showError, showEmpty,
-} from "../ui.js";
-import { matchCard } from "../components/match-card.js";
+﻿import { api } from "../api.js";
+import { escapeHtml, qs, showLoading, showError, showEmpty, formatDate } from "../ui.js";
 import { initials } from "../utils.js";
+import { matchCard } from "../components/match-card.js";
 
 let TEAM = null;
 
 export async function initTeamDetail() {
   const host = document.getElementById("team-detail");
   if (!host) return;
-
   const id = qs("id");
-  if (!id) {
-    showError(host, "No team specified.");
-    return;
-  }
-
+  if (!id) return showError(host, "No team specified.");
   showLoading(host, "Loading team…");
-
   try {
     TEAM = await api.get(`/teams/${encodeURIComponent(id)}`);
     document.title = `${TEAM.name} — FloorballKenya`;
     renderShell();
     switchTab("roster");
-  } catch (err) {
-    showError(host, "Unable to load team. " + err.message);
-  }
+  } catch (err) { showError(host, "Unable to load team. " + err.message); }
 }
 
 function renderShell() {
   const host = document.getElementById("team-detail");
   const initial = (TEAM.name || "?").charAt(0).toUpperCase();
-
   host.innerHTML = `
-    <div class="page-header">
-      <div class="container">
-        <div class="breadcrumbs">
-          <a href="/index.html">Home</a> <span>/</span>
-          <a href="/pages/sports/teams.html">Teams</a> <span>/</span>
-          <span>${escapeHtml(TEAM.name)}</span>
-        </div>
-        <div class="flex gap-6 flex-wrap" style="align-items:center;">
-          <div class="entity-logo" style="margin:0;">${escapeHtml(initial)}</div>
-          <div>
-            <h1 style="margin-bottom: var(--sp-2);">${escapeHtml(TEAM.name)}</h1>
-            <p class="text-muted">
-              ${escapeHtml(TEAM.county || "Kenya")}
-              ${TEAM.founded_year ? " · Founded " + TEAM.founded_year : ""}
-            </p>
-          </div>
-        </div>
+    <div class="page-header"><div class="container">
+      <div class="breadcrumbs"><a href="/index.html">Home</a> / <a href="/pages/sports/teams.html">Teams</a> / <span>${escapeHtml(TEAM.name)}</span></div>
+      <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;margin-top:1rem">
+        <div class="entity-logo">${escapeHtml(initial)}</div>
+        <div><h1>${escapeHtml(TEAM.name)}</h1><p class="muted">${escapeHtml(TEAM.county || "Kenya")}</p></div>
       </div>
-    </div>
-
-    <div class="container">
+    </div></div>
+    <div class="container" style="padding:2rem 0">
       <div class="tabs" id="team-tabs">
         <button class="tab" data-tab="overview">Overview</button>
         <button class="tab" data-tab="roster">Roster</button>
@@ -69,162 +38,48 @@ function renderShell() {
         <button class="tab" data-tab="results">Results</button>
         <button class="tab" data-tab="stats">Statistics</button>
       </div>
-
       <div id="team-content"></div>
-    </div>
-  `;
-
-  document.querySelectorAll("#team-tabs .tab").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
+    </div>`;
+  document.querySelectorAll("#team-tabs .tab").forEach(btn =>
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 }
 
 async function switchTab(tab) {
-  document.querySelectorAll("#team-tabs .tab").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.tab === tab);
-  });
-
+  document.querySelectorAll("#team-tabs .tab").forEach(btn =>
+    btn.classList.toggle("active", btn.dataset.tab === tab));
   const content = document.getElementById("team-content");
-  content.innerHTML = "";
   showLoading(content, "Loading…");
-
   try {
-    switch (tab) {
-      case "overview":  return renderOverview(content);
-      case "roster":    return renderRoster(content);
-      case "fixtures":  return renderFixtures(content);
-      case "results":   return renderResults(content);
-      case "stats":     return renderStats(content);
-    }
-  } catch (err) {
-    showError(content, err.message);
-  }
-}
-
-function renderOverview(content) {
-  content.innerHTML = `
-    <div class="card">
-      <div class="card-body">
+    if (tab === "overview") {
+      content.innerHTML = `<div class="card"><div class="card-body">
         <h3 class="card-title">About ${escapeHtml(TEAM.name)}</h3>
-        <p>${escapeHtml(TEAM.description || "No description provided.")}</p>
-        <div class="divider"></div>
-        <div class="grid grid-2">
-          <div><strong>County:</strong> ${escapeHtml(TEAM.county || "—")}</div>
-          <div><strong>City:</strong> ${escapeHtml(TEAM.city || "—")}</div>
-          <div><strong>Founded:</strong> ${escapeHtml(String(TEAM.founded_year || "—"))}</div>
-          <div><strong>Status:</strong> ${TEAM.is_active ? "Active" : "Inactive"}</div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-async function renderRoster(content) {
-  content.innerHTML = "";
-  showLoading(content, "Loading roster…");
-
-  try {
-    const roster = await api.get(`/teams/${encodeURIComponent(TEAM.id)}/players`);
-    if (!roster.length) {
-      showEmpty(content, { title: "No players yet", text: "The roster will appear here once players join." });
-      return;
+        <p>${escapeHtml(TEAM.description || "No description.")}</p></div></div>`;
+    } else if (tab === "roster") {
+      const roster = await api.get(`/teams/${encodeURIComponent(TEAM.id)}/players`);
+      if (!roster.length) return showEmpty(content, { title: "No players yet" });
+      content.innerHTML = `<div class="grid-cards">${roster.map(r => {
+        const p = r.player || r;
+        return `<a class="card" href="/pages/sports/player-detail.html?id=${encodeURIComponent(p.id || r.player_id)}" style="padding:1rem;display:block;text-decoration:none;color:inherit">
+          <h4>${escapeHtml(p.full_name || p.name || "Player")}</h4>
+          <p class="muted" style="font-size:.85rem">${escapeHtml(p.position || "")}</p></a>`;
+      }).join("")}</div>`;
+    } else if (tab === "fixtures" || tab === "results") {
+      const matches = await api.get(`/teams/${encodeURIComponent(TEAM.id)}/matches`);
+      const filter = (m) => m.status === (tab === "fixtures" ? "scheduled" : "completed");
+      const list = (matches || []).filter(filter);
+      content.innerHTML = list.length
+        ? `<div class="grid-cards">${list.map(matchCard).join("")}</div>`
+        : `<div class="card" style="padding:2rem;text-align:center"><p class="muted">None yet.</p></div>`;
+    } else if (tab === "stats") {
+      const stats = await api.get(`/teams/${encodeURIComponent(TEAM.id)}/statistics`);
+      content.innerHTML = (stats && stats.length)
+        ? `<div class="grid-cards">${stats.map(s => `<div class="card" style="padding:1.2rem">
+            <h4>Season ${escapeHtml((s.season_id || "—").slice(0, 8))}</h4>
+            <p class="muted">Played ${s.played ?? 0} · Pts ${s.points ?? 0} · GD ${s.goal_difference ?? 0}</p>
+          </div>`).join("")}</div>`
+        : `<div class="card" style="padding:2rem;text-align:center"><p class="muted">No stats.</p></div>`;
     }
-
-    // Fetch player details for each roster entry
-    const playerIds = roster.map((r) => r.player_id);
-    const playersRes = await api.get(`/players?page_size=100`);
-    const playerMap = {};
-    (playersRes.items || []).forEach((p) => { playerMap[p.id] = p; });
-
-    content.innerHTML = `
-      <div class="grid grid-4">
-        ${roster.map((r) => {
-          const p = playerMap[r.player_id];
-          if (!p) return "";
-          const init = initials(p.full_name);
-          return `
-            <a href="/pages/sports/player-detail.html?id=${encodeURIComponent(p.id)}"
-               class="entity-card" style="display:flex;">
-              <div class="entity-logo">${escapeHtml(init)}</div>
-              <div class="entity-name">${escapeHtml(p.full_name)}</div>
-              <div class="entity-meta">
-                ${escapeHtml(p.position || "Player")}
-                ${p.jersey_number ? " · #" + p.jersey_number : ""}
-              </div>
-            </a>
-          `;
-        }).join("")}
-      </div>
-    `;
-  } catch (err) {
-    showError(content, "Unable to load roster. " + err.message);
-  }
+  } catch (err) { showError(content, err.message); }
 }
 
-async function renderFixtures(content) {
-  content.innerHTML = "";
-  showLoading(content, "Loading fixtures…");
-
-  try {
-    const matches = await api.get(`/teams/${encodeURIComponent(TEAM.id)}/matches`);
-    const upcoming = (matches || []).filter((m) => m.status === "scheduled");
-    if (!upcoming.length) {
-      showEmpty(content, { title: "No fixtures scheduled" });
-      return;
-    }
-    content.innerHTML = `<div class="grid">${upcoming.map(matchCard).join("")}</div>`;
-  } catch (err) {
-    showError(content, "Unable to load fixtures. " + err.message);
-  }
-}
-
-async function renderResults(content) {
-  content.innerHTML = "";
-  showLoading(content, "Loading results…");
-
-  try {
-    const matches = await api.get(`/teams/${encodeURIComponent(TEAM.id)}/matches`);
-    const completed = (matches || []).filter((m) => m.status === "completed");
-    if (!completed.length) {
-      showEmpty(content, { title: "No results yet" });
-      return;
-    }
-    content.innerHTML = `<div class="grid">${completed.map(matchCard).join("")}</div>`;
-  } catch (err) {
-    showError(content, "Unable to load results. " + err.message);
-  }
-}
-
-async function renderStats(content) {
-  content.innerHTML = "";
-  showLoading(content, "Loading statistics…");
-
-  try {
-    const stats = await api.get(`/teams/${encodeURIComponent(TEAM.id)}/statistics`);
-    if (!stats.length) {
-      showEmpty(content, { title: "No statistics yet", text: "Stats appear once matches are played." });
-      return;
-    }
-    content.innerHTML = `
-      <div class="grid grid-2">
-        ${stats.map((s) => `
-          <div class="card">
-            <div class="card-body">
-              <h4 class="card-title">Season ${escapeHtml(s.season_id?.slice(0, 8) || "—")}</h4>
-              <div class="grid grid-2" style="gap: var(--sp-4);">
-                <div><small>Played</small><div style="font-size: var(--fs-xl); font-weight: 700;">${s.played}</div></div>
-                <div><small>Points</small><div style="font-size: var(--fs-xl); font-weight: 700; color: var(--fk-green);">${s.points}</div></div>
-                <div><small>Won</small><div>${s.won}</div></div>
-                <div><small>Drawn</small><div>${s.drawn}</div></div>
-                <div><small>Lost</small><div>${s.lost}</div></div>
-                <div><small>Goal Diff</small><div>${s.goal_difference >= 0 ? "+" : ""}${s.goal_difference}</div></div>
-              </div>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-    `;
-  } catch (err) {
-    showError(content, "Unable to load statistics. " + err.message);
-  }
-}
+document.addEventListener("DOMContentLoaded", initTeamDetail);

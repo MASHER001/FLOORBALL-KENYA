@@ -1,0 +1,38 @@
+﻿/* ============================================================
+   MASTER STYLESHEET — FloorballKenya
+   Load order: tokens → reset → base → layout → components →
+               navigation → pages → features → responsive
+   ============================================================ */
+
+/* 1. Design tokens (must be first) */
+@import url("./variables.css");
+
+/* 2. Reset + base typography */
+@import url("./reset.css");
+@import url("./base.css");
+
+/* 3. Original single-file base (still has .btn/.card/etc.) */
+@import url("./style.css");
+
+/* 4. Layout primitives */
+@import url("./layout.css");
+
+/* 5. Shared components */
+@import url("./components.css");
+@import url("./navigation.css");
+@import url("./forms.css");
+@import url("./tables.css");
+
+/* 6. Feature modules */
+@import url("./sports.css");
+@import url("./dashboard.css");
+@import url("./marketplace.css");
+@import url("./admin.css");
+@import url("./advertising.css");
+
+/* 7. Motion + page-specific */
+@import url("./animations.css");
+@import url("./pages.css");
+
+/* 8. Responsive overrides — must be last */
+@import url("./responsive.css");

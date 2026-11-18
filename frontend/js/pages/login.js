@@ -1,65 +1,37 @@
-/**
- * Login page
- * ===========
- * Signs in via /auth/login, saves the session, then redirects
- * the user to the dashboard for their role (or `?next=`).
- */
+// js/pages/login.js
+import API_CONFIG from "../config.js";
+import { setSession, dashboardForRole } from "../ui/auth.js";
+import { toast } from "../ui/toast.js";
+import { injectChrome } from "../main.js";
 
-import { login, getCurrentUser } from "../auth.js";
-import { CONFIG, dashboardFor } from "../config.js";
-import { qs, notify } from "../ui.js";
+injectChrome({ active: "" });
 
-export function initLogin() {
+document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("login-form");
-  if (!form) return;
-
-  // 1. ALWAYS attach the submit handler first
-  form.addEventListener("submit", async (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-
-    const email = form.email.value.trim();
-    const password = form.password.value;
-
-    if (!email || !password) {
-      notify.error("Please enter your email and password.");
-      return;
-    }
-
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    btn.textContent = "Signing in...";
-
+    const fd = new FormData(form);
+    const btn = form.querySelector("button");
+    btn.disabled = true; btn.textContent = "Signing in…";
     try {
-      const user = await login({ email, password });
-      notify.success("Welcome back, " + (user.full_name || user.email) + "!");
-
-      const next = qs("next");
-      const destination = next || dashboardFor(user.role);
-
-      setTimeout(() => {
-        window.location.href = destination;
-      }, 500);
-    } catch (err) {
-      notify.error(err.message || "Login failed. Check your credentials.");
-      btn.disabled = false;
-      btn.textContent = "Sign in";
+      const r = await fetch(`${API_CONFIG.base}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") })
+      });
+      if (!r.ok) throw new Error();
+      const { access_token } = await r.json();
+      // Fetch profile
+      const me = await fetch(`${API_CONFIG.base}/auth/me`, {
+        headers: { Authorization: `Bearer ${access_token}` }
+      }).then(x => x.json());
+      setSession(access_token, me);
+      toast(`Welcome, ${me.full_name || me.email}`);
+      const next = new URLSearchParams(location.search).get("next");
+      location.href = next || dashboardForRole(me.role);
+    } catch {
+      toast("Login failed. Check your credentials.", "error");
+      btn.disabled = false; btn.textContent = "Log in";
     }
   });
-
-  // 2. THEN check for an existing valid session — redirect if so
-  const token = localStorage.getItem(CONFIG.STORAGE_KEYS.TOKEN);
-  if (token) {
-    getCurrentUser()
-      .then((profile) => {
-        if (profile && profile.id) {
-          const next = qs("next");
-          window.location.href = next || dashboardFor(profile.role);
-        }
-        // profile null means invalid token — getCurrentUser already cleared it,
-        // form stays visible
-      })
-      .catch(() => {
-        // network/server error — let them log in anyway
-      });
-  }
-}
+});

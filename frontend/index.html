@@ -2,181 +2,145 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>FloorballKenya — Official Floorball Platform for Kenya</title>
-  <meta name="description"
-        content="FloorballKenya is the official platform for floorball in Kenya — leagues, tournaments, teams, players, live standings, and a marketplace." />
-  <meta name="theme-color" content="#0F5132" />
-
-  <!-- Favicon -->
-  <link rel="icon" href="/FloorballKenya/frontend/assets/img/logo/image.png" />
-
-  <!-- Fonts (Poppins, matches the design system) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- One stylesheet; it @imports the rest -->
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/style.css" />
-  <link rel="stylesheet" href="/FloorballKenya/frontend/css/pages.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="FloorballKenya — leagues, teams, news and equipment for Kenya's fastest-growing indoor sport." />
+  <title>FloorballKenya — Where Kenya Plays Floorball</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  
+  
+  
+  
 </head>
 <body>
+  <header class="site-header">
+    <nav class="container">
+      <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
+      <ul class="desktop-only" style="display:flex;gap:2rem;list-style:none">
+        <li><a class="nav-link" href="leagues.html">Leagues</a></li>
+        <li><a class="nav-link" href="teams.html">Teams</a></li>
+        <li><a class="nav-link" href="news.html">News</a></li>
+        <li><a class="nav-link" href="marketplace.html">Marketplace</a></li>
+      </ul>
+      <a class="btn btn-primary magnetic" href="admin.html">Admin</a>
+    </nav>
+  </header>
 
-  <header id="navbar"></header>
-
-  <main>
-
-    <!-- SECTION 1 — HERO -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-content page-enter">
-          <span class="hero-eyebrow">Official Floorball Platform · Kenya</span>
-          <h1>Floorball in Kenya,<br />all in one place.</h1>
-          <p>
-            Leagues, tournaments, teams, players, live standings and a full
-            marketplace — built for the Kenyan floorball community.
-          </p>
-          <div class="hero-actions">
-            <a href="/FloorballKenya/frontend/pages/sports/leagues.html" class="btn btn-primary btn-lg">
-              Explore Leagues
-            </a>
-            <a href="/FloorballKenya/frontend/pages/shop/shop.html" class="btn btn-outline-light btn-lg">
-              Visit Shop
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 2 — LIVE STATS -->
-    <div class="container">
-      <div class="stats-strip animate-slide-up" id="hero-stats">
-        <div class="stat-item"><div class="stat-value">—</div><div class="stat-label">Leagues</div></div>
-        <div class="stat-item"><div class="stat-value">—</div><div class="stat-label">Teams</div></div>
-        <div class="stat-item"><div class="stat-value">—</div><div class="stat-label">Players</div></div>
-        <div class="stat-item"><div class="stat-value">—</div><div class="stat-label">Tournaments</div></div>
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <canvas id="hero-ball" aria-hidden="true"></canvas>
+    <div class="container hero-inner">
+      <p class="eyebrow">Kenya's Floorball Home</p>
+      <h1 data-hero-headline>Where Kenya Plays Floorball</h1>
+      <p>
+        Leagues, teams, news and equipment — an elite sports platform built for the
+        fastest-growing indoor sport in the country.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary magnetic" href="leagues.html">Explore leagues</a>
+        <a class="btn btn-ghost magnetic" href="marketplace.html">Shop gear</a>
       </div>
     </div>
+  </section>
 
-    <!-- SECTION 3 — ACTIVE LEAGUES -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header text-center">
-          <span class="eyebrow">Competitions</span>
-          <h2 class="section-title">Active leagues</h2>
-          <p class="section-subtitle">Follow standings, fixtures and results in real time.</p>
+  <!-- STATS -->
+  <section class="section">
+    <div class="container">
+      <div class="stats-band">
+        <div class="stat reveal">
+          <div class="stat-value" data-count="12" data-suffix="+">0</div>
+          <div class="stat-label">Leagues</div>
         </div>
-        <div id="home-leagues"></div>
-        <div class="text-center mt-8">
-          <a href="/FloorballKenya/frontend/pages/sports/leagues.html" class="btn btn-secondary">View all leagues</a>
+        <div class="stat reveal">
+          <div class="stat-value" data-count="84" data-suffix="+">0</div>
+          <div class="stat-label">Teams</div>
         </div>
-      </div>
-    </section>
-
-    <!-- SECTION 4 — NEXT FIXTURES -->
-    <section class="section section-white">
-      <div class="container">
-        <div class="section-header text-center">
-          <span class="eyebrow eyebrow-red">Upcoming</span>
-          <h2 class="section-title">Next fixtures</h2>
-          <p class="section-subtitle">Where the action happens next.</p>
+        <div class="stat reveal">
+          <div class="stat-value" data-count="1200" data-suffix="+">0</div>
+          <div class="stat-label">Players</div>
         </div>
-        <div id="home-matches"></div>
-        <div class="text-center mt-8">
-          <a href="/FloorballKenya/frontend/pages/sports/matches.html" class="btn btn-secondary">See all fixtures</a>
+        <div class="stat reveal">
+          <div class="stat-value" data-count="47" data-suffix="">0</div>
+          <div class="stat-label">Counties</div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- SECTION 5 — FEATURED TEAMS -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header text-center">
-          <span class="eyebrow">Clubs</span>
-          <h2 class="section-title">Featured teams</h2>
-          <p class="section-subtitle">Meet the clubs building floorball in Kenya.</p>
-        </div>
-        <div id="home-teams"></div>
-        <div class="text-center mt-8">
-          <a href="/FloorballKenya/frontend/pages/sports/teams.html" class="btn btn-secondary">All teams</a>
-        </div>
+  <!-- LEAGUES PREVIEW -->
+  <section class="section" style="border-top:1px solid var(--line)">
+    <div class="container">
+      <p class="eyebrow">Compete</p>
+      <h2 data-section-headline style="margin:.6rem 0 2rem">Featured leagues</h2>
+      <div class="grid-cards" id="home-leagues">
+        <div class="card skeleton" style="height:220px"></div>
+        <div class="card skeleton" style="height:220px"></div>
+        <div class="card skeleton" style="height:220px"></div>
       </div>
-    </section>
-
-    <!-- SECTION 6 — MARKETPLACE -->
-    <section class="section section-dark">
-      <div class="container text-center">
-        <span class="eyebrow eyebrow-light">Marketplace</span>
-        <h2 class="section-title section-title-light">Gear up for the game</h2>
-        <p class="section-subtitle section-subtitle-light">
-          Sticks, balls, jerseys, goalkeeper kits and more — from verified Kenyan vendors.
-          Pay with M-Pesa in seconds.
-        </p>
-        <div class="flex-center gap-4 flex-wrap mt-8">
-          <a href="/FloorballKenya/frontend/pages/shop/shop.html" class="btn btn-primary btn-lg">Shop now</a>
-          <a href="/FloorballKenya/frontend/pages/auth/register.html" class="btn btn-outline-light btn-lg">Become a vendor</a>
-        </div>
+      <div style="text-align:center;margin-top:2.5rem">
+        <a class="btn btn-ghost magnetic" href="leagues.html">All leagues →</a>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- SECTION 7 — NEWS -->
-    <section class="section">
-      <div class="container">
-        <div class="section-header text-center">
-          <span class="eyebrow">Newsroom</span>
-          <h2 class="section-title">Latest from the floor</h2>
-        </div>
-        <div id="home-news"></div>
-        <div class="text-center mt-8">
-          <a href="/FloorballKenya/frontend/pages/public/news.html" class="btn btn-secondary">All news</a>
-        </div>
+  <!-- COURT DRAW PIN -->
+  <section class="section court-section" data-pin>
+    <div class="container" data-pin-inner>
+      <p class="eyebrow">Built for the court</p>
+      <h2 data-section-headline>Every line, every circle, every goal</h2>
+      <p class="muted" style="max-width:56ch;margin:1rem auto 0">
+        Scroll to draw the floorball court — the same geometry our leagues play on.
+      </p>
+      <div id="court-draw" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- NEWS PREVIEW -->
+  <section class="section" style="border-top:1px solid var(--line)">
+    <div class="container">
+      <p class="eyebrow">Latest</p>
+      <h2 data-section-headline style="margin:.6rem 0 2rem">From the newsroom</h2>
+      <div class="grid-cards" id="home-news">
+        <div class="card skeleton" style="height:260px"></div>
+        <div class="card skeleton" style="height:260px"></div>
+        <div class="card skeleton" style="height:260px"></div>
       </div>
-    </section>
-
-    <!-- SECTION 8 — FINAL CTA -->
-    <section class="section section-lg">
-      <div class="container text-center">
-        <h2 class="section-title">Ready to play?</h2>
-        <p class="section-subtitle section-subtitle-narrow">
-          Register a team, join a league, or start selling gear on the marketplace.
-        </p>
-        <div class="flex-center gap-4 flex-wrap mt-8">
-          <a href="/FloorballKenya/frontend/pages/auth/register.html" class="btn btn-primary btn-lg">Create account</a>
-          <a href="/FloorballKenya/frontend/pages/auth/login.html" class="btn btn-secondary btn-lg">Sign in</a>
-        </div>
+      <div style="text-align:center;margin-top:2.5rem">
+        <a class="btn btn-ghost magnetic" href="news.html">All news →</a>
       </div>
-    </section>
+    </div>
+  </section>
 
-  </main>
+  <!-- MARKETPLACE CTA -->
+  <section class="section" style="border-top:1px solid var(--line)">
+    <div class="container" style="text-align:center">
+      <p class="eyebrow">Gear up</p>
+      <h2 data-section-headline style="margin:.6rem 0 1rem">Equipment for every player</h2>
+      <p class="muted" style="max-width:54ch;margin-inline:auto">
+        Sticks, balls, goalie kit and training gear — curated for Kenya's game.
+      </p>
+      <div style="margin-top:2rem">
+        <a class="btn btn-primary magnetic" href="marketplace.html">Browse marketplace</a>
+      </div>
+    </div>
+  </section>
 
-  <footer id="footer"></footer>
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
+        <p style="margin-top:.6rem">Kenya's elite floorball platform.</p>
+      </div>
+      <div><h4>Play</h4><ul><li><a href="leagues.html">Leagues</a></li><li><a href="teams.html">Teams</a></li></ul></div>
+      <div><h4>Follow</h4><ul><li><a href="news.html">News</a></li><li><a href="marketplace.html">Shop</a></li></ul></div>
+      <div><h4>Admin</h4><ul><li><a href="admin.html">Dashboard</a></li></ul></div>
+      <div class="footer-bottom"><span>© FloorballKenya</span><span>Built for the sport</span></div>
+    </div>
+  </footer>
 
-  <!-- ═══════════════════════════════════════════════════════════
-       ✏️  EDITABLE SCRIPT IMPORTS
-       ═══════════════════════════════════════════════════════════
-       JS module imports CANNOT use relative paths without a prefix.
-       They must start with "/", "./", or "../".
-
-       If the site is served from the domain root (http://localhost:5500/)
-         → paths start with  /js/...
-
-       If served from a subfolder (http://localhost:5500/frontend/)
-         → change the BASE constant below to "/frontend"
-           (or the file's prefix accordingly).
-       ═══════════════════════════════════════════════════════════ -->
-    <script type="module">
-    const BASE = "/FloorballKenya/frontend";
-
-    const { renderNavbar } = await import(`${BASE}/js/components/navbar.js`);
-    const { renderFooter } = await import(`${BASE}/js/components/footer.js`);
-    const { initHome }     = await import(`${BASE}/js/pages/home.js`);
-    const { scrollReveal } = await import(`${BASE}/js/utils.js`);
-
-    renderNavbar();
-    renderFooter();
-    scrollReveal();
-    initHome();
-  </script>
+  <div id="toast-host"></div>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/pages/home.js"></script>
+  <script type="module" src="js/motion/3hero.js"></script>
+  <script type="module" src="js/ui/"></script>
 </body>
 </html>
