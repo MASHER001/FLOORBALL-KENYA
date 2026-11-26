@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0F5132" />
 
   <!-- Favicon -->
-  <link rel="icon" href="/FloorballKenya/frontend/assets/img/logo/image.png" />
+  <link rel="icon" href="../../assets/img/logo/logo.png" />
 
   <!-- Fonts (Poppins, matches the design system) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -74,16 +74,11 @@
        They must start with "/", "./", or "../".
        ═══════════════════════════════════════════════════════════ -->
   <script type="module">
-    const BASE = "/FloorballKenya/frontend";
-
-    const { renderNavbar } = await import(`${BASE}/js/components/navbar.js`);
-    const { renderFooter } = await import(`${BASE}/js/components/footer.js`);
-    const { initGallery }  = await import(`${BASE}/js/pages/gallery.js`);
-    const { scrollReveal } = await import(`${BASE}/js/utils.js`);
-
+    const { renderNavbar } = await import("../../js/components/navbar.js");
+    const { renderFooter } = await import("../../js/components/footer.js");
+    const { initGallery }  = await import("../../js/pages/gallery.js");
     renderNavbar();
     renderFooter();
-    scrollReveal();
     initGallery();
   </script>
 </body>

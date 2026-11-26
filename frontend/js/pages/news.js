@@ -16,7 +16,7 @@ function newsCard(n) {
   const img = n.image_url || "/assets/placeholder-news.jpg";
   return `
     <article class="card reveal" style="overflow:hidden">
-      <a href="article.html?slug=${encodeURIComponent(n.slug || n.id)}" class="zoom-wrap" style="display:block">
+      <a href="news-detail.html?id=${encodeURIComponent(n.slug || n.id)}" class="zoom-wrap" style="display:block">
         <img src="${img}" alt="${n.title}" loading="lazy" style="aspect-ratio:16/9;object-fit:cover">
       </a>
       <div style="padding:1.1rem 1.3rem 1.4rem">
@@ -25,7 +25,7 @@ function newsCard(n) {
         <p class="muted" style="font-size:.9rem">
           ${(n.excerpt || "").slice(0, 120)}${(n.excerpt || "").length > 120 ? "…" : ""}
         </p>
-        <a class="nav-link" href="article.html?slug=${encodeURIComponent(n.slug || n.id)}"
+        <a class="nav-link" href="news-detail.html?id=${encodeURIComponent(n.slug || n.id)}"
            style="display:inline-block;margin-top:.9rem;font-size:.85rem;color:var(--accent)">
           Read story →
         </a>
@@ -43,7 +43,7 @@ function featuredCard(n) {
         <h2 style="margin:.6rem 0 1rem;font-size:clamp(1.6rem,3vw,2.4rem)">${n.title}</h2>
         <p class="muted">${n.excerpt || ""}</p>
         <a class="btn btn-primary magnetic" style="margin-top:1.5rem"
-           href="article.html?slug=${encodeURIComponent(n.slug || n.id)}">Read feature</a>
+           href="news-detail.html?id=${encodeURIComponent(n.slug || n.id)}">Read feature</a>
       </div>
     </article>`;
 }

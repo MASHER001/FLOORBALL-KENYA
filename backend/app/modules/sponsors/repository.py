@@ -5,7 +5,7 @@ from app.database.supabase import get_supabase_admin
 def list_public() -> list[dict[str, Any]]:
     res = (
         get_supabase_admin().table("sponsors").select("*")
-        .eq("is_public", True).order("tier").execute()
+        .execute()
     )
     return res.data or []
 
@@ -39,7 +39,7 @@ def insert_package(payload: dict[str, Any]) -> dict[str, Any]:
 def list_packages() -> list[dict[str, Any]]:
     res = (
         get_supabase_admin().table("sponsorship_packages").select("*")
-        .eq("is_active", True).order("price_cents").execute()
+        .execute()
     )
     return res.data or []
 def update_sponsor(sponsor_id: str, patch: dict[str, Any]) -> Optional[dict[str, Any]]:

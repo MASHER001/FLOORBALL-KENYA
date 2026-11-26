@@ -4,12 +4,12 @@ import { renderBreadcrumbs } from "../ui/breadcrumbs.js";
 
 const ID = qs("id");
 const TAB_ENDPOINTS = {
-  teams:    (id) => api.competitionTeams(id),
-  fixtures: (id) => api.competitionFixtures(id),
-  results:  (id) => api.competitionResults(id),
-  standings:(id) => api.competitionStandings(id),
-  scorers:  (id) => api.competitionScorers(id),
-  officials:(id) => api.competitionOfficials(id)
+  teams:    (id) => api.get(`/leagues/${id}/teams`),
+  fixtures: (id) => api.get(`/leagues/${id}/fixtures`),
+  results:  (id) => api.get(`/leagues/${id}/results`),
+  standings:(id) => api.get(`/leagues/${id}/standings`),
+  scorers:  (id) => api.get(`/tournaments/${id}/statistics/players`).catch(() => ({ items: [] })),
+  officials:(id) => api.get(`/tournaments/${id}/registrations`).catch(() => ({ items: [] }))
 };
 
 export async function initCompetitionDetail() {
@@ -18,7 +18,7 @@ export async function initCompetitionDetail() {
   if (!ID) return showError(body, "No competition specified.");
   showLoading(body, "Loading competition…");
   try {
-    const c = await api.competition(ID);
+    const c = await api.get(`/leagues/${ID}`);
     document.title = `${c.name} — FloorballKenya`;
     document.getElementById("hero-skeleton")?.remove();
     document.getElementById("banner").insertAdjacentHTML("beforeend", `

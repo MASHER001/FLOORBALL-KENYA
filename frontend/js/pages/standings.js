@@ -7,7 +7,7 @@ injectChrome({ active: "competitions" });
 
 async function loadCompetitions() {
   try {
-    const r = await fetch(`${API_CONFIG.base}/competitions?page_size=100`);
+    const r = await fetch(`${API_CONFIG.base}/leagues?page_size=100`);
     const { items = [] } = await r.json();
     const picker = document.getElementById("competition-picker");
     picker.innerHTML = `
@@ -26,7 +26,7 @@ async function loadTable(competitionId) {
   const host = document.getElementById("standings-host");
   host.innerHTML = `<div class="skeleton" style="height:300px"></div>`;
   try {
-    const r = await fetch(`${API_CONFIG.base}/competitions/${competitionId}/standings`);
+    const r = await fetch(`${API_CONFIG.base}/leagues/${competitionId}/standings`);
     const data = await r.json();
     const rows = data.items || data || [];
     host.innerHTML = rows.length

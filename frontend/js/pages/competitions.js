@@ -33,7 +33,7 @@ async function load() {
   skeletonGrid(grid());
   const qs = new URLSearchParams({ page: state.page, page_size: state.pageSize, ...state.filters });
   try {
-    const r = await fetch(`${API_CONFIG.base}/competitions?${qs}`);
+    const r = await fetch(`${API_CONFIG.base}/leagues?${qs}`);
     if (!r.ok) throw new Error();
     const data = await r.json();
     state.total = data.total || data.items?.length || 0;

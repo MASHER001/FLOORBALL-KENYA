@@ -32,6 +32,7 @@ from app.routers.news import router as news_router
 # Admin
 from app.routers.admin import router as admin_router
 from app.routers.superadmin import router as superadmin_router
+from app.routers.compatibility import router as compatibility_router
 
 
 api_router = APIRouter()
@@ -52,3 +53,4 @@ api_router.include_router(commissions_router)
 api_router.include_router(news_router)
 api_router.include_router(admin_router)
 api_router.include_router(superadmin_router)
+api_router.include_router(compatibility_router)

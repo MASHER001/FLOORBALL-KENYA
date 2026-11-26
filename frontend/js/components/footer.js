@@ -17,7 +17,7 @@ export function renderFooter() {
       <div class="footer-grid">
         <div>
           <div class="footer-brand">
-            <img src="${BASE}/assets/img/logo/image.png" alt=""
+            <img src="${BASE}/assets/img/logo/logo.png" alt=""
                  onerror="this.style.display='none'" />
             <span>Floorball<span class="brand-accent">Kenya</span></span>
           </div>

@@ -20,7 +20,7 @@ function card(p) {
         <p class="muted" style="font-size:.8rem">
           ${p.position || ""} ${p.jersey_number ? "#" + p.jersey_number : ""}
         </p>
-        <a class="nav-link" href="player-details.html?id=${p.id}"
+        <a class="nav-link" href="player-detail.html?id=${p.id}"
            style="color:var(--accent);font-size:.8rem">Profile →</a>
       </div>
     </article>`;

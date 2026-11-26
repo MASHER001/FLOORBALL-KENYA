@@ -28,7 +28,7 @@ function productCard(p) {
                 color:#fff;padding:.25rem .6rem;border-radius:999px;font-size:.7rem">Sold out</span>` : ""}
       </div>
       <div style="padding:1rem 1.2rem 1.3rem">
-        <h3 style="font-size:1.05rem">${p.name}</h3>
+        <h3 style="font-size:1.05rem"><a href="product-detail.html?id=${encodeURIComponent(p.id)}">${p.name}</a></h3>
         <p class="muted" style="font-size:.9rem;margin:.3rem 0 .9rem">
           ${fmtPrice(p.price, p.currency)}
         </p>

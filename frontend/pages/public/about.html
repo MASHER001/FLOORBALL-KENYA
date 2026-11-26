@@ -36,13 +36,5 @@
 
 <div data-footer></div>
 <script type="module" src="../../js/main.js"></script>
-<script type="module">
-  import { injectChrome } from "./js/main.js";
-  import { initReveals, headlineReveal } from "./js/motion/scroll.js";
-  import { loadGSAP } from "./js/motion/core.js";
-  injectChrome({ active: "" });
-  document.addEventListener("DOMContentLoaded", async () => {
-    await loadGSAP(); headlineReveal("[data-section-headline]"); initReveals();
-  });
-</script>
+<script type="module" src="../../js/pages/about.js"></script>
 </body></html>

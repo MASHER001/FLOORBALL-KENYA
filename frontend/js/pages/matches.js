@@ -24,7 +24,7 @@ function card(m) {
         </span>
         <strong style="flex:1;text-align:right">${m.away_team || "TBD"}</strong>
       </div>
-      <a class="nav-link" href="match-details.html?id=${m.id}"
+      <a class="nav-link" href="match-detail.html?id=${m.id}"
          style="color:var(--accent);font-size:.85rem">Match details →</a>
     </article>`;
 }

@@ -12,11 +12,11 @@ export async function initClubDetail() {
   showLoading(body, "Loading club…");
   try {
     const [c, teams, players, stats, matches] = await Promise.all([
-      api.get(`/clubs/${id}`),
-      api.get(`/clubs/${id}/teams`).catch(() => ({ items: [] })),
-      api.get(`/clubs/${id}/players`).catch(() => ({ items: [] })),
-      api.get(`/clubs/${id}/statistics`).catch(() => ({})),
-      api.get(`/clubs/${id}/matches`).catch(() => ({ items: [] }))
+      api.get(`/teams/${id}`),
+      api.get(`/teams/${id}/players`).catch(() => ({ items: [] })),
+      api.get(`/teams/${id}/players`).catch(() => ({ items: [] })),
+      api.get(`/teams/${id}/statistics`).catch(() => ({})),
+      api.get(`/teams/${id}/matches`).catch(() => ({ items: [] }))
     ]);
     document.title = `${c.name} — FloorballKenya`;
     banner.innerHTML = `

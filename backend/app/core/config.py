@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     # ---------- Security ----------
     # Comma-separated list of allowed origins for CORS
-    ALLOWED_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173"
+    ALLOWED_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://localhost:5500,http://127.0.0.1:3000,http://127.0.0.1:5173,http://127.0.0.1:5500"
 
     # Supabase JWT secret (Project Settings → API → JWT Secret)
     SUPABASE_JWT_SECRET: str = ""

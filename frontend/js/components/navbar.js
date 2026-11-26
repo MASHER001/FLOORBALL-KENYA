@@ -10,10 +10,10 @@ import { escapeHtml, notify } from "../ui.js";
 
 const NAV_LINKS = [
   { label: "Home",        href: `${BASE}/index.html` },
-  { label: "Leagues",     href: `${BASE}/pages/sports/leagues.html` },
-  { label: "Tournaments", href: `${BASE}/pages/sports/tournaments.html` },
+  { label: "Leagues",     href: `${BASE}/pages/sports/competitions.html` },
+  { label: "Tournaments", href: `${BASE}/pages/sports/competitions.html` },
   { label: "Marketplace", href: `${BASE}/pages/shop/shop.html` },
-  { label: "Teams",       href: `${BASE}/pages/sports/teams.html` },
+  { label: "Teams",       href: `${BASE}/pages/sports/clubs.html` },
   { label: "Gallery",     href: `${BASE}/pages/public/gallery.html` },
   { label: "About",       href: `${BASE}/pages/public/about.html` },
 ];
@@ -71,7 +71,7 @@ export function renderNavbar() {
   host.innerHTML = `
     <div class="nav-inner">
       <a href="${BASE}/index.html" class="brand" aria-label="FloorballKenya home">
-        <img src="${BASE}/assets/img/logo/image.png" alt="FloorballKenya" onerror="this.style.display='none'" />
+        <img src="${BASE}/assets/img/logo/logo.png" alt="FloorballKenya" onerror="this.style.display='none'" />
         <span>Floorball<span class="brand-accent">Kenya</span></span>
       </a>
       <nav class="site-nav">${navLinksHtml()}</nav>

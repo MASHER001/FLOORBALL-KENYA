@@ -1,6 +1,6 @@
 ﻿from fastapi import APIRouter, HTTPException, status
 
-from app.modules.placements import repository as repo
+from app.modules.placements import service
 from app.modules.placements.schemas import PlacementPublic
 
 router = APIRouter(tags=["Placements"])
@@ -12,7 +12,7 @@ router = APIRouter(tags=["Placements"])
     summary="List available ad placements",
 )
 def list_placements():
-    return repo.list_placements()
+    return service.list_placements()
 
 
 @router.get(
@@ -21,7 +21,7 @@ def list_placements():
     summary="Get a placement by slug",
 )
 def get_placement(slug: str):
-    row = repo.get_placement_by_slug(slug)
+    row = service.get_placement(slug)
     if not row:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, f"Placement '{slug}' not found"
