@@ -23,3 +23,6 @@ API documentation:
 
 Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and
 `SUPABASE_JWT_SECRET` in `.env` before testing protected endpoints.
+For production, set `ALLOWED_ORIGINS` in the backend deployment environment to
+the exact frontend origin (for example,
+`https://floorball-kenya-frontend.vercel.app`) plus any required local origins.
