@@ -9,6 +9,7 @@ import { CONFIG, BASE } from "../config.js";
 export function renderFooter() {
   const host = document.getElementById("footer");
   if (!host) return;
+  host.classList.add("site-footer");
 
   const year = new Date().getFullYear();
 

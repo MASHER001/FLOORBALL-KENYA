@@ -36,3 +36,6 @@
 
 /* 8. Responsive overrides — must be last */
 @import url("./responsive.css");
+
+/* 9. Shared FloorballKenya sports-tech theme */
+@import url("./design-system.css");

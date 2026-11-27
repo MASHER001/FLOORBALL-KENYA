@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="FloorballKenya — leagues, teams, news and equipment for Kenya's fastest-growing indoor sport." />
-  <title>FloorballKenya — Where Kenya Plays Floorball</title>
+  <title>FloorballKenya — One Game. One Community. One Platform.</title>
   <link rel="stylesheet" href="css/styles.css" />
   
   
@@ -12,33 +12,22 @@
   
 </head>
 <body>
-  <header class="site-header">
-    <nav class="container">
-      <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
-      <ul class="desktop-only" style="display:flex;gap:2rem;list-style:none">
-        <li><a class="nav-link" href="pages/sports/competitions.html">Leagues</a></li>
-        <li><a class="nav-link" href="pages/sports/clubs.html">Teams</a></li>
-        <li><a class="nav-link" href="pages/public/news.html">News</a></li>
-        <li><a class="nav-link" href="pages/shop/shop.html">Marketplace</a></li>
-      </ul>
-      <a class="btn btn-primary magnetic" href="pages/auth/login.html">Log in</a>
-    </nav>
-  </header>
+  <div data-header></div>
 
   <!-- HERO -->
   <section class="hero" id="top">
     <canvas id="hero-ball" aria-hidden="true"></canvas>
     <div class="container hero-inner">
-      <p class="eyebrow">Kenya's Floorball Home</p>
-      <h1 data-hero-headline>Where Kenya Plays Floorball</h1>
+      <p class="eyebrow">The home of Kenyan floorball</p>
+      <h1 data-hero-headline>ONE GAME.<br>ONE COMMUNITY.<br><span>ONE PLATFORM.</span></h1>
       <p>
-        Leagues, teams, news and equipment — an elite sports platform built for the
-        fastest-growing indoor sport in the country.
+        Connecting clubs, players, competitions and opportunities across Kenya.
       </p>
       <div class="hero-cta">
-        <a class="btn btn-primary magnetic" href="pages/sports/competitions.html">Explore leagues</a>
-        <a class="btn btn-ghost magnetic" href="pages/shop/shop.html">Shop gear</a>
+        <a class="btn btn-primary magnetic" href="pages/sports/competitions.html">Explore competitions <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost magnetic" href="pages/auth/register.html">Join the community</a>
       </div>
+      <div class="hero-ball-label">Connect. Compete. Grow.</div>
     </div>
   </section>
 
@@ -47,20 +36,20 @@
     <div class="container">
       <div class="stats-band">
         <div class="stat reveal">
-          <div class="stat-value" data-count="12" data-suffix="+">0</div>
-          <div class="stat-label">Leagues</div>
+          <div class="stat-value" data-stat="competitions">—</div>
+          <div class="stat-label">Competitions</div>
         </div>
         <div class="stat reveal">
-          <div class="stat-value" data-count="84" data-suffix="+">0</div>
-          <div class="stat-label">Teams</div>
+          <div class="stat-value" data-stat="teams">—</div>
+          <div class="stat-label">Registered clubs</div>
         </div>
         <div class="stat reveal">
-          <div class="stat-value" data-count="1200" data-suffix="+">0</div>
+          <div class="stat-value" data-stat="players">—</div>
           <div class="stat-label">Players</div>
         </div>
         <div class="stat reveal">
-          <div class="stat-value" data-count="47" data-suffix="">0</div>
-          <div class="stat-label">Counties</div>
+          <div class="stat-value" data-stat="matches">—</div>
+          <div class="stat-label">Matches tracked</div>
         </div>
       </div>
     </div>
@@ -69,16 +58,65 @@
   <!-- LEAGUES PREVIEW -->
   <section class="section" style="border-top:1px solid var(--line)">
     <div class="container">
-      <p class="eyebrow">Compete</p>
-      <h2 data-section-headline style="margin:.6rem 0 2rem">Featured leagues</h2>
+      <div class="section-head">
+        <div><p class="eyebrow">Compete</p><h2 data-section-headline>Find your competition</h2></div>
+        <a class="section-link" href="pages/sports/competitions.html">All competitions ↗</a>
+      </div>
       <div class="grid-cards" id="home-leagues">
         <div class="card skeleton" style="height:220px"></div>
         <div class="card skeleton" style="height:220px"></div>
         <div class="card skeleton" style="height:220px"></div>
       </div>
-      <div style="text-align:center;margin-top:2.5rem">
-        <a class="btn btn-ghost magnetic" href="pages/sports/competitions.html">All leagues →</a>
+    </div>
+  </section>
+
+  <section class="section home-block" id="matches-preview">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">Match centre</p><h2>Next up</h2></div>
+        <a class="section-link" href="pages/sports/matches.html">All matches ↗</a>
       </div>
+      <div class="grid-cards" id="home-matches"><div class="card skeleton" style="height:140px"></div></div>
+    </div>
+  </section>
+
+  <section class="section home-block" id="results-preview">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">Final whistle</p><h2>Latest results</h2></div>
+        <a class="section-link" href="pages/sports/matches.html">Match archive ↗</a>
+      </div>
+      <div class="grid-cards" id="home-results"><div class="card skeleton" style="height:140px"></div></div>
+    </div>
+  </section>
+
+  <section class="section home-block">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">On the floor</p><h2>Clubs building the game</h2></div>
+        <a class="section-link" href="pages/sports/clubs.html">Explore clubs ↗</a>
+      </div>
+      <div class="grid-cards" id="home-clubs"><div class="card skeleton" style="height:220px"></div></div>
+    </div>
+  </section>
+
+  <section class="section home-block">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">The players</p><h2>Made for the game</h2></div>
+        <a class="section-link" href="pages/sports/players.html">Meet the players ↗</a>
+      </div>
+      <div class="grid-cards" id="home-players"><div class="card skeleton" style="height:140px"></div></div>
+    </div>
+  </section>
+
+  <section class="section home-block">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">The table</p><h2>League standings</h2></div>
+        <a class="section-link" href="pages/sports/standings.html">Full standings ↗</a>
+      </div>
+      <div class="standings-preview card" id="home-standings"><p class="muted" style="padding:1.5rem">Loading standings…</p></div>
     </div>
   </section>
 
@@ -97,45 +135,52 @@
   <!-- NEWS PREVIEW -->
   <section class="section" style="border-top:1px solid var(--line)">
     <div class="container">
-      <p class="eyebrow">Latest</p>
-      <h2 data-section-headline style="margin:.6rem 0 2rem">From the newsroom</h2>
+      <div class="section-head">
+        <div><p class="eyebrow">Latest</p><h2 data-section-headline>From the newsroom</h2></div>
+        <a class="section-link" href="pages/public/news.html">All stories ↗</a>
+      </div>
       <div class="grid-cards" id="home-news">
         <div class="card skeleton" style="height:260px"></div>
         <div class="card skeleton" style="height:260px"></div>
         <div class="card skeleton" style="height:260px"></div>
       </div>
-      <div style="text-align:center;margin-top:2.5rem">
-        <a class="btn btn-ghost magnetic" href="pages/public/news.html">All news →</a>
+    </div>
+  </section>
+
+  <section class="section home-block">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">Partners</p><h2>Backing the game</h2></div>
+        <a class="section-link" href="pages/sports/partners.html">Become a partner ↗</a>
       </div>
+      <div class="grid-cards home-partners-grid" id="home-partners"><div class="card skeleton" style="height:120px"></div></div>
     </div>
   </section>
 
   <!-- MARKETPLACE CTA -->
   <section class="section" style="border-top:1px solid var(--line)">
     <div class="container" style="text-align:center">
-      <p class="eyebrow">Gear up</p>
-      <h2 data-section-headline style="margin:.6rem 0 1rem">Equipment for every player</h2>
+      <div class="section-head">
+        <div><p class="eyebrow">Gear up</p><h2 data-section-headline>Equipment for every player</h2></div>
+        <a class="section-link" href="pages/shop/shop.html">Browse the shop ↗</a>
+      </div>
       <p class="muted" style="max-width:54ch;margin-inline:auto">
         Sticks, balls, goalie kit and training gear — curated for Kenya's game.
       </p>
-      <div style="margin-top:2rem">
-        <a class="btn btn-primary magnetic" href="pages/shop/shop.html">Browse marketplace</a>
-      </div>
+      <div class="grid-cards" id="home-products" style="margin-top:2rem"><div class="card skeleton" style="height:220px"></div></div>
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div>
-        <a class="logo" href="index.html">FLOORBALL<span style="color:var(--accent)">KE</span></a>
-        <p style="margin-top:.6rem">Kenya's elite floorball platform.</p>
-      </div>
-      <div><h4>Play</h4><ul><li><a href="pages/sports/competitions.html">Leagues</a></li><li><a href="pages/sports/clubs.html">Teams</a></li></ul></div>
-      <div><h4>Follow</h4><ul><li><a href="pages/public/news.html">News</a></li><li><a href="pages/shop/shop.html">Shop</a></li></ul></div>
-      <div><h4>Account</h4><ul><li><a href="pages/auth/login.html">Log in</a></li></ul></div>
-      <div class="footer-bottom"><span>© FloorballKenya</span><span>Built for the sport</span></div>
+  <section class="section home-community">
+    <div class="container community-panel">
+      <p class="eyebrow">Your game. Your community.</p>
+      <h2>Floorball grows when we grow together.</h2>
+      <p>Join the players, clubs, officials and supporters shaping the next chapter of Kenyan floorball.</p>
+      <a class="btn btn-primary" href="pages/auth/register.html">Join the community ↗</a>
     </div>
-  </footer>
+  </section>
+
+  <div data-footer></div>
 
   <div id="toast-host"></div>
   <script type="module" src="js/main.js"></script>

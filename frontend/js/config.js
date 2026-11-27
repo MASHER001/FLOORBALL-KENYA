@@ -8,7 +8,9 @@ const IS_LOCAL = HOST === "localhost" || HOST === "127.0.0.1";
 
 // Live Server serves from the parent folder, so local paths need this prefix.
 // On Vercel the frontend folder is the site root, so no prefix is needed.
-export const BASE = IS_LOCAL ? "/FloorballKenya/frontend" : "";
+export const BASE = IS_LOCAL && location.pathname.startsWith("/FloorballKenya/frontend/")
+  ? "/FloorballKenya/frontend"
+  : "";
 
 // ── API endpoints ───────────────────────────────────────────────
 // Swap PROD_API for the backend project's stable domain
