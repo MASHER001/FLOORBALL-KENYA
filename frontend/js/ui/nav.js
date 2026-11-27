@@ -1,7 +1,10 @@
 export function initNav() {
   const header = document.querySelector(".site-header");
-  const toggle = header?.querySelector(".nav-toggle");
-  const menu = header?.querySelector("#primary-navigation");
+  if (!header || header.dataset.navInitialized === "true") return;
+  header.dataset.navInitialized = "true";
+
+  const toggle = header.querySelector(".nav-toggle");
+  const menu = header.querySelector("#primary-navigation");
   const setMenu = (open) => {
     toggle?.setAttribute("aria-expanded", String(open));
     toggle?.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");

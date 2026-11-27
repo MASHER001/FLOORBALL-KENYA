@@ -46,6 +46,7 @@ export function injectChrome({ active = "" } = {}) {
           </button>
         </div>
       </header>`;
+    initNav();
   }
   const footer = document.querySelector("[data-footer]");
   if (footer) {
